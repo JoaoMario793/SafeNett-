@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Golpista devolve dinheiro</title>
+    <link rel="stylesheet" href="noticia6.css">
+
+    <style>
+
+      @import url('https://fonts.googleapis.com/css2?family=Inter:wght@500;700&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+     background: linear-gradient(to right, #000000, #2E0854);
+    color: #eaeaea;
+    font-family: 'Inter', sans-serif;
+    line-height: 1.6;
+    min-height: 100vh;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 40px auto;
+    padding: 20px;
+    border: 1px solid #333;
+    background-color: #111;
+    border-radius: 8px;
+}
+
+.data {
+    color: #aaa;
+    font-size: 0.9rem;
+    margin-bottom: 10px;
+}
+
+h1 {
+    font-size: 2.5rem;
+    margin-bottom: 10px;
+}
+
+h2 {
+    font-size: 1.2rem;
+    color: #ccc;
+    font-weight: 600;
+    margin-bottom: 30px;
+}
+
+.texto-imagem {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.texto {
+    flex: 1;
+    min-width: 300px;
+}
+
+.texto p {
+    margin-bottom: 15px;
+    color: #ddd;
+}
+
+.gov {
+    color: orange;
+    font-weight: bold;
+}
+
+.imagem img {
+    max-width: 300px;
+    width: 100%;
+    border-radius: 8px;
+    border: 2px solid #333;
+}
+
+/* Botão Voltar */
+.botao-voltar {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background-color: #db1111;
+    color: white;
+    border: 2px solid #555;
+    padding: 12px 20px;
+    border-radius: 30px;
+    text-decoration: none;
+    font-size: 1rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+    transition: all 0.3s ease;
+    z-index: 999;
+}
+
+.botao-voltar:hover {
+    background-color: #333;
+    color: red;
+    border-color: red;
+    transform: scale(1.05);
+}
+
+    </style>
+
+
+</head>
+<body>
+   <div class="particles" id="particles"></div>
+
+    <div class="container">
+        <div class="content">
+            <p class="data"> • 1 min de leitura</p>
+           <h1>Golpe do Falso Advogado faz vítimas no Brasil</h1>
+            <h2>Criminosos usam dados de processos judiciais para extorquir dinheiro de pessoas vulneráveis</h2>
+
+            <div class="texto-imagem">
+               <div class="texto">
+ 
+  <p>Uma nova modalidade de golpe tem preocupado autoridades e advogados em todo o Brasil. Criminosos estão acessando dados de processos judiciais, muitas vezes públicos, e entrando em contato com as partes envolvidas se passando por advogados ou representantes legais.</p>
+
+  <p>O esquema funciona assim: os golpistas ligam para a vítima, mencionam informações reais sobre o processo, e alegam que é necessário pagar taxas, custas judiciais ou até mesmo "acelerar o andamento" do caso. Como a vítima reconhece os dados verdadeiros do processo, muitas vezes acaba acreditando e realizando o pagamento.</p>
+
+  <p>O vídeo exibido pelo programa Domingo Espetacular mostra relatos de vítimas e alerta que advogados de verdade nunca solicitam pagamentos de forma inesperada ou por telefone sem documentos oficiais. A OAB também reforça que qualquer cobrança deve ser feita com contrato e de maneira formal.</p>
+
+  <p>O caso serve de alerta para que as pessoas confirmem sempre a identidade de quem está solicitando qualquer valor e, em caso de dúvida, procurem diretamente o advogado que cuida do processo ou a própria Justiça.</p>
+</div>
+   </div>
+        </div>
+
+                <div class="imagem">
+                    <img src="imgn6.jfif" alt="Imagem dos golpistas">
+                </div>
+    </div>
+
+
+    <!-- Botão Voltar -->
+    <a href="noticias_melhorada.html" class="botao-voltar">⬅ Voltar</a>
+<a href="noticias_melhorada.html" class="botao-voltar">⬅ Voltar</a>
+
+
+<script>
+function adicionarComentario() {
+  const texto = document.getElementById("novo-comentario").value.trim();
+  if (!texto) return;
+
+  const container = document.getElementById("comentarios-container");
+  const div = criarComentario(texto);
+  container.appendChild(div);
+  document.getElementById("novo-comentario").value = "";
+}
+
+function criarComentario(texto) {
+  const div = document.createElement("div");
+  div.className = "comentario";
+  div.innerHTML = `
+    <p>${texto}</p>
+    <button onclick="curtirComentario(this)">👍 <span>0</span></button>
+    <button onclick="responderComentario(this)">Responder</button>
+    <div class="respostas"></div>
+  `;
+  return div;
+}
+
+function curtirComentario(botao) {
+  const span = botao.querySelector("span");
+  span.textContent = parseInt(span.textContent) + 1;
+}
+
+function responderComentario(botao) {
+  const container = botao.parentElement.querySelector(".respostas");
+  const area = document.createElement("div");
+  area.innerHTML = `
+    <textarea placeholder="Responder..."></textarea>
+    <button class="botao-comentar" onclick="enviarResposta(this)">Enviar</button>
+  `;
+  container.appendChild(area);
+}
+
+function enviarResposta(botao) {
+  const textarea = botao.previousElementSibling;
+  const texto = textarea.value.trim();
+  if (!texto) return;
+
+  const resposta = document.createElement("div");
+  resposta.className = "comentario resposta";
+  resposta.innerHTML = `
+    <p>${texto}</p>
+    <button onclick="curtirComentario(this)">👍 <span>0</span></button>
+  `;
+  botao.parentElement.parentElement.appendChild(resposta);
+  botao.parentElement.remove();
+}
+</script>
+
+<script>
+function createParticles() {
+    const particlesContainer = document.getElementById('particles');
+    const particleCount = 50; // pode mudar esse número
+
+    for (let i = 0; i < particleCount; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+        particle.style.left = Math.random() * 100 + '%';
+        particle.style.top = Math.random() * 100 + '%';
+        particle.style.animationDelay = Math.random() * 6 + 's';
+        particle.style.animationDuration = (Math.random() * 4 + 4) + 's';
+        particlesContainer.appendChild(particle);
+    }
+}
+
+createParticles();
+</script>
+</body>
+</html>

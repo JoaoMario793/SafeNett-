@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sobre Nós - Safe Net</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      --roxo-claro: #9c27b0;
+      --roxo-escuro: #4a0072;
+      --glass-bg: rgba(255, 255, 255, 0.08);
+      --glass-border: rgba(255, 255, 255, 0.2);
+      --text-primary: #ffffff;
+      --text-secondary: #dfe6e9;
+      --text-muted: #b2bec3;
+      --shadow-light: 0 8px 32px rgba(0, 0, 0, 0.1);
+      --shadow-heavy: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(to right, #000000, #2E0854);
+      color: var(--text-primary);
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    body.menu-open { overflow: hidden; }
+
+    .particles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .particle {
+      position: absolute;
+      width: 2px;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.5);
+      border-radius: 50%;
+      animation: float 6s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotate(0deg); opacity: 1; }
+      50% { transform: translateY(-20px) rotate(180deg); opacity: 0.5; }
+    }
+
+    /* ===== BOTÃO SAFE NET ===== */
+    .menu-toggle {
+      position: fixed;
+      top: 20px; left: 20px;
+      z-index: 1100;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 22px;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 50px;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: var(--text-primary);
+      transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: var(--shadow-light);
+      user-select: none;
+    }
+
+    .menu-toggle:hover {
+      background: rgba(20, 10, 40, 0.9);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 40px rgba(102, 126, 234, 0.35);
+    }
+
+    .menu-toggle.active {
+      background: rgba(20, 10, 40, 0.95);
+      box-shadow: 0 12px 40px rgba(102, 126, 234, 0.45);
+    }
+
+    .menu-toggle .shield {
+      font-size: 1.2rem;
+      filter: drop-shadow(0 0 8px rgba(102, 126, 234, 0.8));
+      transition: transform 0.4s ease;
+    }
+
+    .menu-toggle.active .shield {
+      transform: rotate(-12deg) scale(1.15);
+    }
+
+    .menu-toggle .brand {
+      background: var(--primary-gradient);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 700;
+    }
+
+    .hamburger {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+      width: 18px;
+      height: 14px;
+      margin-left: 4px;
+    }
+
+    .hamburger span {
+      display: block;
+      width: 100%;
+      height: 2px;
+      background: var(--text-primary);
+      border-radius: 2px;
+      transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      transform-origin: center;
+    }
+
+    .menu-toggle.active .hamburger span:nth-child(1) {
+      transform: translateY(6px) rotate(45deg);
+    }
+    .menu-toggle.active .hamburger span:nth-child(2) {
+      opacity: 0;
+      transform: scaleX(0);
+    }
+    .menu-toggle.active .hamburger span:nth-child(3) {
+      transform: translateY(-6px) rotate(-45deg);
+    }
+
+    /* ===== PAINEL DO MENU ===== */
+    .menu-panel {
+      position: fixed;
+      top: 0; left: 0;
+      width: 340px;
+      max-width: 90vw;
+      height: 100vh;
+      background: linear-gradient(180deg, rgba(10, 5, 25, 0.98) 0%, rgba(20, 8, 45, 0.98) 100%);
+      backdrop-filter: blur(30px);
+      -webkit-backdrop-filter: blur(30px);
+      border-right: 1px solid var(--glass-border);
+      z-index: 1050;
+      transform: translateX(-105%);
+      transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex;
+      flex-direction: column;
+      padding: 100px 25px 30px;
+      overflow-y: auto;
+      box-shadow: 20px 0 60px rgba(0, 0, 0, 0.5);
+    }
+
+    .menu-panel.open { transform: translateX(0); }
+
+    .menu-panel::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--primary-gradient);
+      box-shadow: 0 0 20px rgba(102, 126, 234, 0.8);
+    }
+
+    .menu-header {
+      margin-bottom: 25px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    .menu-header h2 {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .menu-header p {
+      font-size: 1.1rem;
+      font-weight: 600;
+      background: var(--primary-gradient);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .nav-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .nav-menu a {
+      display: flex;
+      align-items: center;
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+      padding: 12px 16px;
+      border-radius: 12px;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+      opacity: 0;
+      transform: translateX(-20px);
+    }
+
+    .menu-panel.open .nav-menu a {
+      animation: slideIn 0.4s ease forwards;
+    }
+
+    .menu-panel.open .nav-menu a:nth-child(1) { animation-delay: 0.10s; }
+    .menu-panel.open .nav-menu a:nth-child(2) { animation-delay: 0.15s; }
+    .menu-panel.open .nav-menu a:nth-child(3) { animation-delay: 0.20s; }
+    .menu-panel.open .nav-menu a:nth-child(4) { animation-delay: 0.25s; }
+    .menu-panel.open .nav-menu a:nth-child(5) { animation-delay: 0.30s; }
+    .menu-panel.open .nav-menu a:nth-child(6) { animation-delay: 0.35s; }
+    .menu-panel.open .nav-menu a:nth-child(7) { animation-delay: 0.40s; }
+    .menu-panel.open .nav-menu a:nth-child(8) { animation-delay: 0.45s; }
+    .menu-panel.open .nav-menu a:nth-child(9) { animation-delay: 0.50s; }
+
+    @keyframes slideIn {
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .nav-menu a::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 3px;
+      background: var(--primary-gradient);
+      transform: scaleY(0);
+      transition: transform 0.3s ease;
+      border-radius: 0 3px 3px 0;
+    }
+
+    .nav-menu a:hover::before,
+    .nav-menu a.active::before { transform: scaleY(1); }
+
+    .nav-menu a:hover {
+      color: var(--text-primary);
+      background: var(--glass-bg);
+      transform: translateX(6px);
+    }
+
+    .nav-menu a.active {
+      color: var(--text-primary);
+      background: rgba(102, 126, 234, 0.18);
+      font-weight: 600;
+    }
+
+    .menu-footer {
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 1px solid var(--glass-border);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    .menu-footer strong {
+      background: var(--primary-gradient);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .menu-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.4s ease;
+      z-index: 1040;
+    }
+
+    .menu-overlay.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    /* Glow de fundo */
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      width: 60vmax;
+      height: 60vmax;
+      background: radial-gradient(
+        circle at center,
+        var(--roxo-claro) 0%,
+        var(--roxo-escuro) 60%,
+        transparent 70%
+      );
+      filter: blur(120px);
+      opacity: 0.35;
+      animation: mover 20s ease-in-out infinite alternate;
+      z-index: 0;
+      pointer-events: none;
+    }
+    body::before { top: -20%; left: -30%; }
+    body::after  { bottom: -25%; right: -25%; animation-delay: 10s; }
+
+    @keyframes mover {
+      to { transform: translateX(60px) translateY(40px) rotate(45deg); }
+    }
+
+    /* Main Container */
+    main {
+      width: calc(100% - 40px);
+      max-width: 1100px;
+      margin: 110px auto 60px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(4px);
+      border-radius: 20px;
+      padding: clamp(2rem, 4vw, 3.5rem);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2.5rem;
+      z-index: 10;
+      position: relative;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      background: linear-gradient(90deg, var(--roxo-claro), var(--roxo-escuro));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-align: center;
+      animation: fadeInUp 1s ease-out;
+    }
+
+    .lead {
+      font-size: clamp(1rem, 2.5vw, 1.15rem);
+      line-height: 1.6;
+      max-width: 75ch;
+      text-align: center;
+      color: var(--text-secondary);
+      animation: fadeInUp 1s ease-out 0.2s both;
+    }
+
+    /* Lista de perfis */
+    .team-list {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      animation: fadeInUp 1s ease-out 0.4s both;
+    }
+
+    .profile {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      padding: 1.5rem;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(20px);
+    }
+
+    .profile:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-light);
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .card {
+      flex: 0 0 160px;
+      aspect-ratio: 3/4;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 15px;
+      overflow: hidden;
+      position: relative;
+      transition: transform 0.3s, box-shadow 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card:hover {
+      transform: rotate(-3deg) translateY(-5px);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .info {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .info h3 {
+      font-size: clamp(1.1rem, 2.5vw, 1.3rem);
+      background: linear-gradient(90deg, #ffffff, #667eea);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-weight: 600;
+    }
+
+    .info p {
+      font-size: clamp(0.9rem, 2vw, 1rem);
+      line-height: 1.5;
+      color: var(--text-secondary);
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Footer Padronizado */
+    .footer {
+      background: rgba(0, 0, 0, 0.9);
+      padding: 60px 20px 30px;
+      text-align: center;
+      border-top: 1px solid var(--glass-border);
+      position: relative;
+      z-index: 10;
+    }
+
+    .footer-content {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .footer-nav {
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+    }
+
+    .footer-nav a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      padding: 5px 10px;
+      border-radius: 5px;
+    }
+
+    .footer-nav a:hover {
+      color: var(--text-primary);
+      background: var(--glass-bg);
+    }
+
+    .footer-text {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 768px) {
+      .menu-toggle {
+        top: 15px; left: 15px;
+        padding: 10px 18px;
+        font-size: 0.9rem;
+      }
+      .menu-toggle .shield { font-size: 1.05rem; }
+
+      .menu-panel {
+        width: 85vw;
+        max-width: 340px;
+        padding: 90px 20px 25px;
+      }
+      .nav-menu a { padding: 14px 14px; font-size: 0.95rem; }
+
+      main {
+        margin: 100px 15px 40px;
+        padding: 1.5rem;
+      }
+
+      .profile {
+        flex-direction: column;
+        text-align: center;
+        gap: 1rem;
+      }
+
+      .card {
+        flex: 0 0 200px;
+        max-width: 200px;
+      }
+
+      .footer-nav {
+        flex-direction: column;
+        gap: 15px;
+      }
+    }
+
+    @media (max-width: 400px) {
+      .menu-toggle {
+        padding: 9px 14px;
+        font-size: 0.82rem;
+        gap: 7px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="particles" id="particles"></div>
+
+  <!-- ===== BOTÃO SAFE NET ===== -->
+  <button class="menu-toggle" id="menuToggle" aria-label="Abrir menu Safe Net" aria-expanded="false" type="button">
+    <span class="shield">🛡️</span>
+    <span class="brand">SAFE NET</span>
+    <span class="hamburger">
+      <span></span>
+      <span></span>
+      <span></span>
+    </span>
+  </button>
+
+  <!-- ===== OVERLAY ===== -->
+  <div class="menu-overlay" id="menuOverlay"></div>
+
+  <!-- ===== PAINEL DO MENU ===== -->
+  <aside class="menu-panel" id="menuPanel">
+    <div class="menu-header">
+      <h2>Navegação</h2>
+      <p>Safe Net · Proteção Digital</p>
+    </div>
+    <nav class="nav-menu">
+      <a href="index.html">
+        <span>Início</span>
+      </a>
+      <a href="improved_golpes_page.html">
+        <span>Golpes</span>
+      </a>
+      <a href="noticias_melhorada.html">
+        <span>Notícias</span>
+      </a>
+      <a href="bancomsgf.html">
+        <span>Banco de Mensagens Falsas</span>
+      </a>
+      <a href="glossario.html">
+        <span>Glossário</span>
+      </a>
+      <a href="quiz.html">
+        <span>Quiz</span>
+      </a>
+      <a href="faleconosco.html">
+        <span>Fale Conosco</span>
+      </a>
+      <a href="sobre_nois_improved.html" class="active">
+        <span>Sobre nós</span>
+      </a>
+      <a href="login.html">
+        <span>Área restrita</span>
+      </a>
+    </nav>
+    <div class="menu-footer">
+      &copy; 2025 <strong>Safe Net</strong><br>
+      Protegendo você no mundo digital.
+    </div>
+  </aside>
+  
+  <!-- ===== CONTEÚDO ===== -->
+  <main>
+    <h1>Sobre Nós</h1>
+    <p class="lead">
+      O Safe Net é um site criado durante a disciplina de Projeto Integrador do IFPI - Campus Pedro II, com o objetivo de ajudar as pessoas a se protegerem de golpes cibernéticos.
+      Nossa missão é informar e conscientizar sobre os principais riscos na internet, oferecendo dicas simples e atualizadas para navegar com mais segurança.
+      O projeto foi desenvolvido por estudantes do curso Técnico em Informática, pensando em tornar o mundo digital um lugar mais seguro para todos.
+    </p>
+
+    <div class="team-list">
+      <div class="profile">
+        <div class="card">
+          <img src="layane.jpeg" alt="Layane Santos" />
+        </div>
+        <div class="info">
+          <h3>Layane Santos</h3>
+          <p>Scrum Master do projeto. Responsável por coordenar a equipe e garantir que todos os processos sigam as melhores práticas de desenvolvimento ágil.</p>
+        </div>
+      </div>
+
+      <div class="profile">
+        <div class="card">
+          <img src="mario.jpeg" alt="João Mário" />
+        </div>
+        <div class="info">
+          <h3>João Mário</h3>
+          <p>Desenvolvedor Full Stack.</p>
+        </div>
+      </div>
+
+      <div class="profile">
+        <div class="card">
+          <img src="lucas.jpeg" alt="Lucas da Silva" />
+        </div>
+        <div class="info">
+          <h3>Lucas da Silva</h3>
+          <p>Desenvolvedor.</p>
+        </div>
+      </div>
+
+      <div class="profile">
+        <div class="card">
+          <img src="antonio.jpeg" alt="Antonio José" />
+        </div>
+        <div class="info">
+          <h3>Antonio José</h3>
+          <p>Desenvolvedor.</p>
+        </div>
+      </div>
+
+      <div class="profile">
+        <div class="card">
+          <img src="jardel.jpeg" alt="Jardel dos Santos" />
+        </div>
+        <div class="info">
+          <h3>Jardel dos Santos</h3>
+          <p>Desenvolvedor.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-content">
+      <nav class="footer-nav">
+        <a href="index.html">Início</a>
+        <a href="improved_golpes_page.html">Golpes</a>
+        <a href="noticias_melhorada.html">Notícias</a>
+        <a href="bancomsgf.html">Banco de Mensagens Falsas</a>
+        <a href="glossario.html">Glossário</a>
+        <a href="quiz.html">Quiz</a>
+        <a href="faleconosco.html">Fale Conosco</a>
+        <a href="sobre_nois_improved.html">Sobre nós</a>
+        <a href="login.html">Área restrita</a>
+      </nav>
+      <p class="footer-text">&copy; 2025 Safe Net - Todos os direitos reservados. Protegendo você no mundo digital.</p>
+    </div>
+  </footer>
+
+  <script>
+    // ===== MENU =====
+    const menuToggle = document.getElementById('menuToggle');
+    const menuPanel  = document.getElementById('menuPanel');
+    const menuOverlay = document.getElementById('menuOverlay');
+
+    function openMenu() {
+      menuPanel.classList.add('open');
+      menuOverlay.classList.add('open');
+      menuToggle.classList.add('active');
+      menuToggle.setAttribute('aria-expanded', 'true');
+      document.body.classList.add('menu-open');
+    }
+    function closeMenu() {
+      menuPanel.classList.remove('open');
+      menuOverlay.classList.remove('open');
+      menuToggle.classList.remove('active');
+      menuToggle.setAttribute('aria-expanded', 'false');
+      document.body.classList.remove('menu-open');
+    }
+    function toggleMenu() {
+      if (menuPanel.classList.contains('open')) closeMenu();
+      else openMenu();
+    }
+
+    menuToggle.addEventListener('click', (e) => { e.stopPropagation(); toggleMenu(); });
+    menuOverlay.addEventListener('click', closeMenu);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && menuPanel.classList.contains('open')) closeMenu();
+    });
+    document.querySelectorAll('.menu-panel .nav-menu a').forEach(link => {
+      link.addEventListener('click', closeMenu);
+    });
+
+    // ===== PARTÍCULAS =====
+    function createParticles() {
+      const particlesContainer = document.getElementById('particles');
+      const particleCount = 50;
+      
+      for (let i = 0; i < particleCount; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+        particle.style.left = Math.random() * 100 + '%';
+        particle.style.top = Math.random() * 100 + '%';
+        particle.style.animationDelay = Math.random() * 6 + 's';
+        particle.style.animationDuration = (Math.random() * 4 + 4) + 's';
+        particlesContainer.appendChild(particle);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', createParticles);
+  </script>
+</body>
+</html>

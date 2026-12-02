@@ -1,0 +1,1494 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Safe Net - Painel de Administração</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- SDK do Supabase -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      --danger-gradient: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+      --dark-gradient: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+      --glass-bg: rgba(255, 255, 255, 0.05);
+      --glass-border: rgba(255, 255, 255, 0.15);
+      --text-primary: #ffffff;
+      --text-secondary: #e0e6ed;
+      --text-muted: #b2bec3;
+      --shadow-light: 0 8px 32px rgba(0, 0, 0, 0.1);
+      --shadow-heavy: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(to right, #000000, #2E0854);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body.menu-open { overflow: hidden; }
+
+    .particles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .particle {
+      position: absolute;
+      width: 2px;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.5);
+      border-radius: 50%;
+      animation: float 6s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotate(0deg); opacity: 1; }
+      50% { transform: translateY(-20px) rotate(180deg); opacity: 0.5; }
+    }
+
+    /* ===== BOTÃO SAFE NET ===== */
+    .menu-toggle {
+      position: fixed;
+      top: 20px; left: 20px;
+      z-index: 1100;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 22px;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 50px;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: var(--text-primary);
+      transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: var(--shadow-light);
+      user-select: none;
+    }
+
+    .menu-toggle:hover {
+      background: rgba(20, 10, 40, 0.9);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 40px rgba(102, 126, 234, 0.35);
+    }
+
+    .menu-toggle.active {
+      background: rgba(20, 10, 40, 0.95);
+      box-shadow: 0 12px 40px rgba(102, 126, 234, 0.45);
+    }
+
+    .menu-toggle .shield {
+      font-size: 1.2rem;
+      filter: drop-shadow(0 0 8px rgba(102, 126, 234, 0.8));
+      transition: transform 0.4s ease;
+    }
+
+    .menu-toggle.active .shield {
+      transform: rotate(-12deg) scale(1.15);
+    }
+
+    .menu-toggle .brand {
+      background: var(--primary-gradient);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 700;
+    }
+
+    .hamburger {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+      width: 18px;
+      height: 14px;
+      margin-left: 4px;
+    }
+
+    .hamburger span {
+      display: block;
+      width: 100%;
+      height: 2px;
+      background: var(--text-primary);
+      border-radius: 2px;
+      transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      transform-origin: center;
+    }
+
+    .menu-toggle.active .hamburger span:nth-child(1) {
+      transform: translateY(6px) rotate(45deg);
+    }
+    .menu-toggle.active .hamburger span:nth-child(2) {
+      opacity: 0;
+      transform: scaleX(0);
+    }
+    .menu-toggle.active .hamburger span:nth-child(3) {
+      transform: translateY(-6px) rotate(-45deg);
+    }
+
+    /* ===== PAINEL DO MENU ===== */
+    .menu-panel {
+      position: fixed;
+      top: 0; left: 0;
+      width: 340px;
+      max-width: 90vw;
+      height: 100vh;
+      background: linear-gradient(180deg, rgba(10, 5, 25, 0.98) 0%, rgba(20, 8, 45, 0.98) 100%);
+      backdrop-filter: blur(30px);
+      -webkit-backdrop-filter: blur(30px);
+      border-right: 1px solid var(--glass-border);
+      z-index: 1050;
+      transform: translateX(-105%);
+      transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex;
+      flex-direction: column;
+      padding: 100px 25px 30px;
+      overflow-y: auto;
+      box-shadow: 20px 0 60px rgba(0, 0, 0, 0.5);
+    }
+
+    .menu-panel.open { transform: translateX(0); }
+
+    .menu-panel::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--primary-gradient);
+      box-shadow: 0 0 20px rgba(102, 126, 234, 0.8);
+    }
+
+    .menu-header {
+      margin-bottom: 25px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    .menu-header h2 {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .menu-header p {
+      font-size: 1.1rem;
+      font-weight: 600;
+      background: var(--primary-gradient);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .nav-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .nav-menu a {
+      display: flex;
+      align-items: center;
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+      padding: 12px 16px;
+      border-radius: 12px;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+      opacity: 0;
+      transform: translateX(-20px);
+    }
+
+    .menu-panel.open .nav-menu a {
+      animation: slideIn 0.4s ease forwards;
+    }
+
+    .menu-panel.open .nav-menu a:nth-child(1) { animation-delay: 0.10s; }
+    .menu-panel.open .nav-menu a:nth-child(2) { animation-delay: 0.15s; }
+    .menu-panel.open .nav-menu a:nth-child(3) { animation-delay: 0.20s; }
+    .menu-panel.open .nav-menu a:nth-child(4) { animation-delay: 0.25s; }
+    .menu-panel.open .nav-menu a:nth-child(5) { animation-delay: 0.30s; }
+    .menu-panel.open .nav-menu a:nth-child(6) { animation-delay: 0.35s; }
+    .menu-panel.open .nav-menu a:nth-child(7) { animation-delay: 0.40s; }
+    .menu-panel.open .nav-menu a:nth-child(8) { animation-delay: 0.45s; }
+    .menu-panel.open .nav-menu a:nth-child(9) { animation-delay: 0.50s; }
+    .menu-panel.open .nav-menu a:nth-child(10) { animation-delay: 0.55s; }
+
+    @keyframes slideIn {
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .nav-menu a::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 3px;
+      background: var(--primary-gradient);
+      transform: scaleY(0);
+      transition: transform 0.3s ease;
+      border-radius: 0 3px 3px 0;
+    }
+
+    .nav-menu a:hover::before,
+    .nav-menu a.active::before { transform: scaleY(1); }
+
+    .nav-menu a:hover {
+      color: var(--text-primary);
+      background: var(--glass-bg);
+      transform: translateX(6px);
+    }
+
+    .nav-menu a.active {
+      color: var(--text-primary);
+      background: rgba(102, 126, 234, 0.18);
+      font-weight: 600;
+    }
+
+    .menu-footer {
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 1px solid var(--glass-border);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    .menu-footer strong {
+      background: var(--primary-gradient);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .menu-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.4s ease;
+      z-index: 1040;
+    }
+
+    .menu-overlay.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    /* ===== CONTEÚDO DA PÁGINA ===== */
+    .admin-main {
+      max-width: 1000px;
+      margin: 130px auto 60px;
+      padding: 0 20px;
+      position: relative;
+      z-index: 10;
+    }
+
+    .admin-title {
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 700;
+      margin-bottom: 10px;
+      background: var(--primary-gradient);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-align: center;
+    }
+
+    .admin-subtitle {
+      text-align: center;
+      color: var(--text-muted);
+      margin-bottom: 30px;
+      font-size: 1.1rem;
+    }
+
+    .admin-tabs {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 10px 20px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      color: var(--text-secondary);
+      font-weight: 500;
+      border-radius: 12px;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      transition: all 0.3s ease;
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+
+    .tab-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-primary);
+    }
+
+    .tab-btn.active {
+      background: var(--primary-gradient);
+      color: white;
+      border-color: transparent;
+      box-shadow: var(--shadow-light);
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      box-shadow: var(--shadow-light);
+      padding: 35px;
+      margin-bottom: 40px;
+      transition: all 0.3s ease;
+    }
+
+    .glass-card:hover {
+      border-color: rgba(255, 255, 255, 0.3);
+      box-shadow: var(--shadow-heavy);
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-control, select.form-control {
+      width: 100%;
+      padding: 14px 18px;
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      color: var(--text-primary);
+      font-size: 1rem;
+      outline: none;
+      transition: all 0.3s ease;
+      font-family: inherit;
+    }
+
+    select.form-control option {
+      background: #1a1a2e;
+      color: #fff;
+    }
+
+    .form-control::placeholder {
+      color: var(--text-muted);
+    }
+
+    .form-control:focus {
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+    }
+
+    textarea.form-control {
+      resize: vertical;
+      min-height: 120px;
+    }
+
+    .btn {
+      display: inline-block;
+      width: 100%;
+      padding: 16px 32px;
+      background: var(--secondary-gradient);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      text-decoration: none;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: var(--shadow-light);
+      position: relative;
+      overflow: hidden;
+      text-align: center;
+      font-family: inherit;
+    }
+
+    .btn:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-heavy);
+    }
+
+    .table-section h2 {
+      font-size: 1.4rem;
+      margin-bottom: 20px;
+      color: var(--text-primary);
+    }
+
+    .table-container {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    th {
+      color: var(--text-secondary);
+      font-weight: 600;
+      background: rgba(0, 0, 0, 0.3);
+    }
+
+    td {
+      color: var(--text-muted);
+    }
+
+    td strong {
+      color: var(--text-primary);
+    }
+
+    .btn-action {
+      padding: 6px 12px;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-right: 6px;
+      font-family: inherit;
+    }
+
+    .btn-delete {
+      background: rgba(255, 107, 107, 0.2);
+      color: #ff8787;
+      border: 1px solid rgba(255, 107, 107, 0.4);
+    }
+
+    .btn-delete:hover {
+      background: #ff6b6b;
+      color: white;
+    }
+
+    @media (max-width: 768px) {
+      .menu-toggle {
+        top: 15px; left: 15px;
+        padding: 10px 18px;
+        font-size: 0.9rem;
+      }
+      .menu-toggle .shield { font-size: 1.05rem; }
+
+      .menu-panel {
+        width: 85vw;
+        max-width: 340px;
+        padding: 90px 20px 25px;
+      }
+      .nav-menu a { padding: 14px 14px; font-size: 0.95rem; }
+
+      .admin-main {
+        margin-top: 100px;
+        padding: 0 15px;
+      }
+
+      .glass-card {
+        padding: 25px 20px;
+      }
+
+      .tab-btn {
+        padding: 8px 14px;
+        font-size: 0.85rem;
+      }
+
+      th, td {
+        padding: 10px 12px;
+        font-size: 0.9rem;
+      }
+    }
+
+    @media (max-width: 400px) {
+      .menu-toggle {
+        padding: 9px 14px;
+        font-size: 0.82rem;
+        gap: 7px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="particles" id="particles"></div>
+
+  <!-- ===== BOTÃO SAFE NET ===== -->
+  <button class="menu-toggle" id="menuToggle" aria-label="Abrir menu Safe Net" aria-expanded="false" type="button">
+    <span class="shield">🛡️</span>
+    <span class="brand">SAFE NET</span>
+    <span class="hamburger">
+      <span></span>
+      <span></span>
+      <span></span>
+    </span>
+  </button>
+
+  <!-- ===== OVERLAY ===== -->
+  <div class="menu-overlay" id="menuOverlay"></div>
+
+  <!-- ===== PAINEL DO MENU ===== -->
+  <aside class="menu-panel" id="menuPanel">
+    <div class="menu-header">
+      <h2>Navegação</h2>
+      <p>Safe Net · Proteção Digital</p>
+    </div>
+    <nav class="nav-menu">
+      <a href="index.html">
+        <span>Início</span>
+      </a>
+      <a href="improved_golpes_page.html">
+        <span>Golpes</span>
+      </a>
+      <a href="noticias_melhorada.html">
+        <span>Notícias</span>
+      </a>
+      <a href="bancomsgf.html">
+        <span>Banco de Mensagens Falsas</span>
+      </a>
+      <a href="glossario.html">
+        <span>Glossário</span>
+      </a>
+      <a href="quiz.html">
+        <span>Quiz</span>
+      </a>
+      <a href="faleconosco.html">
+        <span>Fale Conosco</span>
+      </a>
+      <a href="sobre_nois_improved.html">
+        <span>Sobre nós</span>
+      </a>
+      <a href="login.html">
+        <span>Área restrita</span>
+      </a>
+      <a href="admin.html" class="active">
+        <span>Painel Admin</span>
+      </a>
+    </nav>
+    <div class="menu-footer">
+      &copy; 2025 <strong>Safe Net</strong><br>
+      Protegendo você no mundo digital.
+    </div>
+  </aside>
+
+  <!-- ===== CONTEÚDO ===== -->
+  <main class="admin-main">
+    <h1 class="admin-title">Painel Administrativo</h1>
+    <p class="admin-subtitle">Gerencie o conteúdo e as informações do Safe Net.</p>
+
+    <!-- ABAS DE NAVEGAÇÃO DO PAINEL -->
+    <div class="admin-tabs">
+      <button class="tab-btn active" onclick="switchSection('noticias', this)">Notícias</button>
+      <button class="tab-btn" onclick="switchSection('golpes', this)">Golpes</button>
+      <button class="tab-btn" onclick="switchSection('glossario', this)">Glossário</button>
+      <button class="tab-btn" onclick="switchSection('mensagens', this)">Mensagens Falsas</button>
+      <button class="tab-btn" onclick="switchSection('quiz', this)">Quiz</button>
+      <button class="tab-btn" onclick="switchSection('contatos', this)">Mensagens Recebidas</button>
+    </div>
+
+    <!-- SESSÃO: NOTÍCIAS -->
+    <div id="section-noticias" class="tab-content active">
+      <div class="glass-card">
+        <form id="adminForm" onsubmit="handleFormSubmit(event)">
+          <div class="form-group">
+            <input type="text" id="titulo" class="form-control" placeholder="Título da Notícia..." required>
+          </div>
+
+          <div class="form-group">
+            <input type="text" id="data_texto" class="form-control" placeholder="Data Exibida (Ex: 06 de Setembro)" required>
+          </div>
+
+          <div class="form-group">
+            <select id="categoria" class="form-control" required>
+              <option value="geral">Selecione uma Categoria...</option>
+              <option value="famosos">Famosos</option>
+              <option value="pix">Pix</option>
+              <option value="golpe-amor">Golpe do Amor</option>
+              <option value="advogado">Advogado</option>
+              <option value="idosa">Idosa</option>
+              <option value="geral">Geral</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <input type="url" id="link" class="form-control" placeholder="Link da Notícia Original (Ex: https://...)">
+          </div>
+
+          <div class="form-group">
+            <input type="url" id="youtube_url" class="form-control" placeholder="Link/Embed do Vídeo do YouTube (Opcional)">
+          </div>
+
+          <div class="form-group">
+            <textarea id="resumo" class="form-control" placeholder="Resumo / Conteúdo da Notícia..." required></textarea>
+          </div>
+
+          <button type="submit" id="btnSubmit" class="btn">Salvar Notícia</button>
+        </form>
+      </div>
+
+      <div class="glass-card table-section">
+        <h2>Notícias Cadastradas</h2>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Título</th>
+                <th>Categoria</th>
+                <th style="width: 100px;">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody">
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SESSÃO: GOLPES -->
+    <div id="section-golpes" class="tab-content">
+      <div class="glass-card">
+        <form id="golpesForm" onsubmit="handleGolpesSubmit(event)">
+          <div class="form-group">
+            <input type="text" id="golpe_titulo" class="form-control" placeholder="Título do Golpe (Ex: Golpe do WhatsApp)" required>
+          </div>
+
+          <div class="form-group">
+            <input type="text" id="golpe_icone_url" class="form-control" placeholder="Nome do arquivo ou URL do Ícone (Ex: zapzap.png)">
+          </div>
+
+          <div class="form-group">
+            <input type="url" id="golpe_video_url" class="form-control" placeholder="Link Embed do Vídeo do YouTube (Ex: https://www.youtube.com/embed/...)">
+          </div>
+
+          <div class="form-group">
+            <textarea id="golpe_descricao" class="form-control" placeholder="Descrição e dicas de prevenção do golpe..." required></textarea>
+          </div>
+
+          <button type="submit" id="btnGolpeSubmit" class="btn">Salvar Golpe</button>
+        </form>
+      </div>
+
+      <div class="glass-card table-section">
+        <h2>Golpes Cadastrados</h2>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Título</th>
+                <th>Vídeo</th>
+                <th style="width: 100px;">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="golpesTableBody">
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SESSÃO: GLOSSÁRIO -->
+    <div id="section-glossario" class="tab-content">
+      <div class="glass-card">
+        <form id="glossarioForm" onsubmit="handleGlossarioSubmit(event)">
+          <div class="form-group">
+            <input type="text" id="glossario_termo" class="form-control" placeholder="Termo (Ex: Phishing, Malware...)" required>
+          </div>
+
+          <div class="form-group">
+            <textarea id="glossario_definicao" class="form-control" placeholder="Definição do termo..." required></textarea>
+          </div>
+
+          <button type="submit" id="btnGlossarioSubmit" class="btn">Salvar Termo</button>
+        </form>
+      </div>
+
+      <div class="glass-card table-section">
+        <h2>Termos Cadastrados</h2>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Termo</th>
+                <th>Definição</th>
+                <th style="width: 100px;">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="glossarioTableBody">
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SESSÃO: MENSAGENS FALSAS -->
+    <div id="section-mensagens" class="tab-content">
+      <div class="glass-card">
+        <form id="mensagensForm" onsubmit="handleMensagensSubmit(event)">
+          <div class="form-group">
+            <input type="text" id="msg_titulo" class="form-control" placeholder="Título da Mensagem Falsa..." required>
+          </div>
+
+          <div class="form-group">
+            <input type="text" id="msg_imagem_url" class="form-control" placeholder="Nome da imagem ou URL (Ex: bmf1.jfif)" required>
+          </div>
+
+          <div class="form-group">
+            <input type="text" id="msg_alt_text" class="form-control" placeholder="Descrição da Imagem / Alt Text...">
+          </div>
+
+          <div class="form-group">
+            <textarea id="msg_descricao" class="form-control" placeholder="Explicação: O que é e Onde Está o Erro..." required></textarea>
+          </div>
+
+          <button type="submit" id="btnMensagensSubmit" class="btn">Salvar Mensagem Falsa</button>
+        </form>
+      </div>
+
+      <div class="glass-card table-section">
+        <h2>Mensagens Falsas Cadastradas</h2>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Título</th>
+                <th>Imagem</th>
+                <th style="width: 100px;">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="mensagensTableBody">
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SESSÃO: QUIZ -->
+    <div id="section-quiz" class="tab-content">
+      <div class="glass-card">
+        <h2>Cadastrar Nova Pergunta</h2>
+        <form id="quizForm" onsubmit="handleQuizSubmit(event)" style="margin-top: 15px;">
+          <div class="form-group">
+            <input type="text" id="quiz_pergunta" class="form-control" placeholder="Pergunta do Quiz..." required>
+          </div>
+
+          <div class="form-group">
+            <input type="text" id="quiz_opcao_a" class="form-control" placeholder="Opção A" required>
+          </div>
+
+          <div class="form-group">
+            <input type="text" id="quiz_opcao_b" class="form-control" placeholder="Opção B" required>
+          </div>
+
+          <div class="form-group">
+            <input type="text" id="quiz_opcao_c" class="form-control" placeholder="Opção C" required>
+          </div>
+
+          <div class="form-group">
+            <input type="text" id="quiz_opcao_d" class="form-control" placeholder="Opção D" required>
+          </div>
+
+          <div class="form-group" style="display: flex; gap: 15px;">
+            <div style="flex: 1;">
+              <select id="quiz_opcao_correta" class="form-control" required>
+                <option value="">Selecione a Opção Correta...</option>
+                <option value="A">A</option>
+                <option value="B">B</option>
+                <option value="C">C</option>
+                <option value="D">D</option>
+              </select>
+            </div>
+            <div style="flex: 1;">
+              <select id="quiz_nivel" class="form-control" required>
+                <option value="facil">Fácil</option>
+                <option value="medio">Médio</option>
+                <option value="dificil">Difícil</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="submit" id="btnQuizSubmit" class="btn">Salvar Pergunta</button>
+        </form>
+      </div>
+
+      <div class="glass-card table-section">
+        <h2>Perguntas Cadastradas</h2>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Pergunta</th>
+                <th>Nível</th>
+                <th>Correta</th>
+                <th style="width: 100px;">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="quizTableBody">
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="glass-card table-section">
+        <h2>Respostas dos Usuários</h2>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Nome</th>
+                <th>Pontuação</th>
+                <th>Data</th>
+                <th style="width: 100px;">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="quizRespostasTableBody">
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SESSÃO: MENSAGENS RECEBIDAS (FALE CONOSCO) -->
+    <div id="section-contatos" class="tab-content">
+      <div class="glass-card table-section">
+        <h2>Mensagens Recebidas do Fale Conosco</h2>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Nome</th>
+                <th>E-mail</th>
+                <th>Assunto</th>
+                <th>Mensagem</th>
+                <th style="width: 100px;">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="contatosTableBody">
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    // ===== MENU =====
+    const menuToggle = document.getElementById('menuToggle');
+    const menuPanel  = document.getElementById('menuPanel');
+    const menuOverlay = document.getElementById('menuOverlay');
+
+    function openMenu() {
+      menuPanel.classList.add('open');
+      menuOverlay.classList.add('open');
+      menuToggle.classList.add('active');
+      menuToggle.setAttribute('aria-expanded', 'true');
+      document.body.classList.add('menu-open');
+    }
+    function closeMenu() {
+      menuPanel.classList.remove('open');
+      menuOverlay.classList.remove('open');
+      menuToggle.classList.remove('active');
+      menuToggle.setAttribute('aria-expanded', 'false');
+      document.body.classList.remove('menu-open');
+    }
+    function toggleMenu() {
+      if (menuPanel.classList.contains('open')) closeMenu();
+      else openMenu();
+    }
+
+    menuToggle.addEventListener('click', (e) => { e.stopPropagation(); toggleMenu(); });
+    menuOverlay.addEventListener('click', closeMenu);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && menuPanel.classList.contains('open')) closeMenu();
+    });
+    document.querySelectorAll('.menu-panel .nav-menu a').forEach(link => {
+      link.addEventListener('click', closeMenu);
+    });
+
+    // ===== SUPABASE =====
+    const SUPABASE_URL = 'https://jhqxiemfbglwsvyxwjvx.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpocXhpZW1mYmdsd3N2eXh3anZ4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg2NzIxMzMsImV4cCI6MjEwNDI0ODEzM30.Nmpt17GWM504rvVMqGzzJzRpejd04dM68wVXbJ647hE';
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    // Partículas de Fundo
+    const particlesContainer = document.getElementById('particles');
+    for (let i = 0; i < 30; i++) {
+      const particle = document.createElement('div');
+      particle.classList.add('particle');
+      particle.style.top = `${Math.random() * 100}%`;
+      particle.style.left = `${Math.random() * 100}%`;
+      particle.style.animationDuration = `${4 + Math.random() * 4}s`;
+      particle.style.animationDelay = `${Math.random() * 5}s`;
+      particlesContainer.appendChild(particle);
+    }
+
+    // Alternar entre as abas
+    function switchSection(section, btn) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+
+      document.getElementById(`section-${section}`).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    // --- MÓDULO: NOTÍCIAS ---
+    async function carregarNoticiasAdmin() {
+      const tbody = document.getElementById('tableBody');
+      tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;">Carregando...</td></tr>';
+
+      const { data, error } = await supabaseClient
+        .from('noticias')
+        .select('*')
+        .order('data', { ascending: false });
+
+      if (error) {
+        console.error("Erro ao carregar notícias:", error);
+        tbody.innerHTML = '<tr><td colspan="3" style="text-align:center; color:red;">Erro ao carregar registros.</td></tr>';
+        return;
+      }
+
+      if (!data || data.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;">Nenhuma notícia salva ainda.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = '';
+      data.forEach(item => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${item.titulo || 'Sem título'}</strong></td>
+          <td>${item.categoria || 'Geral'}</td>
+          <td>
+            <button class="btn-action btn-delete" onclick="deletarNoticia('${item.id}')">Excluir</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function handleFormSubmit(e) {
+      e.preventDefault();
+
+      const btnSubmit = document.getElementById('btnSubmit');
+      btnSubmit.innerText = 'Salvando...';
+      btnSubmit.disabled = true;
+
+      const novaNoticia = {
+        titulo: document.getElementById('titulo').value,
+        data_texto: document.getElementById('data_texto').value,
+        categoria: document.getElementById('categoria').value,
+        link: document.getElementById('link').value,
+        youtube_url: document.getElementById('youtube_url').value,
+        resumo: document.getElementById('resumo').value,
+        data: new Date().toISOString()
+      };
+
+      const { error } = await supabaseClient
+        .from('noticias')
+        .insert([novaNoticia]);
+
+      btnSubmit.innerText = 'Salvar Notícia';
+      btnSubmit.disabled = false;
+
+      if (error) {
+        console.error('Erro de Inserção:', error);
+        alert('Erro ao salvar no banco de dados: ' + error.message);
+      } else {
+        alert('Notícia salva com sucesso no Supabase!');
+        document.getElementById('adminForm').reset();
+        carregarNoticiasAdmin();
+      }
+    }
+
+    async function deletarNoticia(id) {
+      if (confirm('Deseja excluir esta notícia?')) {
+        const { error } = await supabaseClient
+          .from('noticias')
+          .delete()
+          .eq('id', id);
+
+        if (error) {
+          alert('Erro ao excluir: ' + error.message);
+        } else {
+          carregarNoticiasAdmin();
+        }
+      }
+    }
+
+    // --- MÓDULO: GOLPES ---
+    async function carregarGolpesAdmin() {
+      const tbody = document.getElementById('golpesTableBody');
+      tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;">Carregando...</td></tr>';
+
+      const { data, error } = await supabaseClient
+        .from('golpes')
+        .select('*')
+        .order('id', { ascending: true });
+
+      if (error) {
+        console.error("Erro ao carregar golpes:", error);
+        tbody.innerHTML = '<tr><td colspan="3" style="text-align:center; color:red;">Erro ao carregar registros.</td></tr>';
+        return;
+      }
+
+      if (!data || data.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;">Nenhum golpe salvo ainda.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = '';
+      data.forEach(item => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${item.titulo}</strong></td>
+          <td>${item.video_url ? 'Sim' : 'Não'}</td>
+          <td>
+            <button class="btn-action btn-delete" onclick="deletarGolpe('${item.id}')">Excluir</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function handleGolpesSubmit(e) {
+      e.preventDefault();
+
+      const btnSubmit = document.getElementById('btnGolpeSubmit');
+      btnSubmit.innerText = 'Salvando...';
+      btnSubmit.disabled = true;
+
+      const novoGolpe = {
+        titulo: document.getElementById('golpe_titulo').value,
+        icone_url: document.getElementById('golpe_icone_url').value || 'zapzap.png',
+        video_url: document.getElementById('golpe_video_url').value,
+        descricao: document.getElementById('golpe_descricao').value
+      };
+
+      const { error } = await supabaseClient
+        .from('golpes')
+        .insert([novoGolpe]);
+
+      btnSubmit.innerText = 'Salvar Golpe';
+      btnSubmit.disabled = false;
+
+      if (error) {
+        console.error('Erro ao salvar golpe:', error);
+        alert('Erro ao salvar no banco de dados: ' + error.message);
+      } else {
+        alert('Golpe salvo com sucesso!');
+        document.getElementById('golpesForm').reset();
+        carregarGolpesAdmin();
+      }
+    }
+
+    async function deletarGolpe(id) {
+      if (confirm('Deseja excluir este golpe?')) {
+        const { error } = await supabaseClient
+          .from('golpes')
+          .delete()
+          .eq('id', id);
+
+        if (error) {
+          alert('Erro ao excluir: ' + error.message);
+        } else {
+          carregarGolpesAdmin();
+        }
+      }
+    }
+
+    // --- MÓDULO: GLOSSÁRIO ---
+    async function carregarGlossarioAdmin() {
+      const tbody = document.getElementById('glossarioTableBody');
+      tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;">Carregando...</td></tr>';
+
+      const { data, error } = await supabaseClient
+        .from('glossario')
+        .select('*')
+        .order('termo', { ascending: true });
+
+      if (error) {
+        console.error("Erro ao carregar glossário:", error);
+        tbody.innerHTML = '<tr><td colspan="3" style="text-align:center; color:red;">Erro ao carregar registros.</td></tr>';
+        return;
+      }
+
+      if (!data || data.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;">Nenhum termo salvo ainda.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = '';
+      data.forEach(item => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${item.termo}</strong></td>
+          <td>${item.definicao}</td>
+          <td>
+            <button class="btn-action btn-delete" onclick="deletarGlossario('${item.id}')">Excluir</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function handleGlossarioSubmit(e) {
+      e.preventDefault();
+
+      const btnSubmit = document.getElementById('btnGlossarioSubmit');
+      btnSubmit.innerText = 'Salvando...';
+      btnSubmit.disabled = true;
+
+      const novoTermo = {
+        termo: document.getElementById('glossario_termo').value,
+        definicao: document.getElementById('glossario_definicao').value
+      };
+
+      const { error } = await supabaseClient
+        .from('glossario')
+        .insert([novoTermo]);
+
+      btnSubmit.innerText = 'Salvar Termo';
+      btnSubmit.disabled = false;
+
+      if (error) {
+        console.error('Erro ao salvar termo:', error);
+        alert('Erro ao salvar no banco de dados: ' + error.message);
+      } else {
+        alert('Termo salvo com sucesso!');
+        document.getElementById('glossarioForm').reset();
+        carregarGlossarioAdmin();
+      }
+    }
+
+    async function deletarGlossario(id) {
+      if (confirm('Deseja excluir este termo?')) {
+        const { error } = await supabaseClient
+          .from('glossario')
+          .delete()
+          .eq('id', id);
+
+        if (error) {
+          alert('Erro ao excluir: ' + error.message);
+        } else {
+          carregarGlossarioAdmin();
+        }
+      }
+    }
+
+    // --- MÓDULO: MENSAGENS FALSAS ---
+    async function carregarMensagensAdmin() {
+      const tbody = document.getElementById('mensagensTableBody');
+      tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;">Carregando...</td></tr>';
+
+      const { data, error } = await supabaseClient
+        .from('mensagens_falsas')
+        .select('*')
+        .order('id', { ascending: true });
+
+      if (error) {
+        console.error("Erro ao carregar mensagens falsas:", error);
+        tbody.innerHTML = '<tr><td colspan="3" style="text-align:center; color:red;">Erro ao carregar registros.</td></tr>';
+        return;
+      }
+
+      if (!data || data.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;">Nenhuma mensagem falsa salva ainda.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = '';
+      data.forEach(item => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${item.titulo}</strong></td>
+          <td>${item.imagem_url}</td>
+          <td>
+            <button class="btn-action btn-delete" onclick="deletarMensagem('${item.id}')">Excluir</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function handleMensagensSubmit(e) {
+      e.preventDefault();
+
+      const btnSubmit = document.getElementById('btnMensagensSubmit');
+      btnSubmit.innerText = 'Salvando...';
+      btnSubmit.disabled = true;
+
+      const novaMensagem = {
+        titulo: document.getElementById('msg_titulo').value,
+        imagem_url: document.getElementById('msg_imagem_url').value,
+        alt_text: document.getElementById('msg_alt_text').value || document.getElementById('msg_titulo').value,
+        descricao: document.getElementById('msg_descricao').value
+      };
+
+      const { error } = await supabaseClient
+        .from('mensagens_falsas')
+        .insert([novaMensagem]);
+
+      btnSubmit.innerText = 'Salvar Mensagem Falsa';
+      btnSubmit.disabled = false;
+
+      if (error) {
+        console.error('Erro ao salvar mensagem falsa:', error);
+        alert('Erro ao salvar no banco de dados: ' + error.message);
+      } else {
+        alert('Mensagem falsa salva com sucesso!');
+        document.getElementById('mensagensForm').reset();
+        carregarMensagensAdmin();
+      }
+    }
+
+    async function deletarMensagem(id) {
+      if (confirm('Deseja excluir esta mensagem falsa?')) {
+        const { error } = await supabaseClient
+          .from('mensagens_falsas')
+          .delete()
+          .eq('id', id);
+
+        if (error) {
+          alert('Erro ao excluir: ' + error.message);
+        } else {
+          carregarMensagensAdmin();
+        }
+      }
+    }
+
+    // --- MÓDULO: QUIZ ---
+    async function carregarQuizAdmin() {
+      const tbodyPerguntas = document.getElementById('quizTableBody');
+      const tbodyRespostas = document.getElementById('quizRespostasTableBody');
+
+      tbodyPerguntas.innerHTML = '<tr><td colspan="4" style="text-align:center;">Carregando...</td></tr>';
+      tbodyRespostas.innerHTML = '<tr><td colspan="4" style="text-align:center;">Carregando...</td></tr>';
+
+      const { data: perguntas, error: errPerguntas } = await supabaseClient
+        .from('quiz_perguntas')
+        .select('*')
+        .order('criado_em', { ascending: false });
+
+      if (errPerguntas) {
+        tbodyPerguntas.innerHTML = '<tr><td colspan="4" style="text-align:center; color:red;">Erro ao carregar perguntas.</td></tr>';
+      } else if (!perguntas || perguntas.length === 0) {
+        tbodyPerguntas.innerHTML = '<tr><td colspan="4" style="text-align:center;">Nenhuma pergunta cadastrada.</td></tr>';
+      } else {
+        tbodyPerguntas.innerHTML = '';
+        perguntas.forEach(p => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td><strong>${p.pergunta}</strong></td>
+            <td><span style="text-transform: capitalize;">${p.nivel}</span></td>
+            <td>${p.opcao_correta}</td>
+            <td>
+              <button class="btn-action btn-delete" onclick="deletarPerguntaQuiz('${p.id}')">Excluir</button>
+            </td>
+          `;
+          tbodyPerguntas.appendChild(tr);
+        });
+      }
+
+      const { data: respostas, error: errRespostas } = await supabaseClient
+        .from('quiz_respostas')
+        .select('*')
+        .order('data', { ascending: false });
+
+      if (errRespostas) {
+        tbodyRespostas.innerHTML = '<tr><td colspan="4" style="text-align:center; color:red;">Erro ao carregar respostas.</td></tr>';
+      } else if (!respostas || respostas.length === 0) {
+        tbodyRespostas.innerHTML = '<tr><td colspan="4" style="text-align:center;">Nenhum usuário respondeu ainda.</td></tr>';
+      } else {
+        tbodyRespostas.innerHTML = '';
+        respostas.forEach(r => {
+          const tr = document.createElement('tr');
+          const dataFormatada = new Date(r.data).toLocaleString('pt-BR');
+          tr.innerHTML = `
+            <td><strong>${r.nome}</strong></td>
+            <td>${r.pontuacao} / ${r.total_perguntas}</td>
+            <td>${dataFormatada}</td>
+            <td>
+              <button class="btn-action btn-delete" onclick="deletarRespostaQuiz('${r.id}')">Excluir</button>
+            </td>
+          `;
+          tbodyRespostas.appendChild(tr);
+        });
+      }
+    }
+
+    async function handleQuizSubmit(e) {
+      e.preventDefault();
+
+      const btnSubmit = document.getElementById('btnQuizSubmit');
+      btnSubmit.innerText = 'Salvando...';
+      btnSubmit.disabled = true;
+
+      const novaPergunta = {
+        pergunta: document.getElementById('quiz_pergunta').value,
+        opcao_a: document.getElementById('quiz_opcao_a').value,
+        opcao_b: document.getElementById('quiz_opcao_b').value,
+        opcao_c: document.getElementById('quiz_opcao_c').value,
+        opcao_d: document.getElementById('quiz_opcao_d').value,
+        opcao_correta: document.getElementById('quiz_opcao_correta').value,
+        nivel: document.getElementById('quiz_nivel').value
+      };
+
+      const { error } = await supabaseClient
+        .from('quiz_perguntas')
+        .insert([novaPergunta]);
+
+      btnSubmit.innerText = 'Salvar Pergunta';
+      btnSubmit.disabled = false;
+
+      if (error) {
+        console.error('Erro ao salvar pergunta:', error);
+        alert('Erro ao salvar no banco de dados: ' + error.message);
+      } else {
+        alert('Pergunta salva com sucesso!');
+        document.getElementById('quizForm').reset();
+        carregarQuizAdmin();
+      }
+    }
+
+    async function deletarPerguntaQuiz(id) {
+      if (confirm('Deseja excluir esta pergunta?')) {
+        const { error } = await supabaseClient
+          .from('quiz_perguntas')
+          .delete()
+          .eq('id', id);
+
+        if (error) {
+          alert('Erro ao excluir: ' + error.message);
+        } else {
+          carregarQuizAdmin();
+        }
+      }
+    }
+
+    async function deletarRespostaQuiz(id) {
+      if (confirm('Deseja excluir este registro de resposta?')) {
+        const { error } = await supabaseClient
+          .from('quiz_respostas')
+          .delete()
+          .eq('id', id);
+
+        if (error) {
+          alert('Erro ao excluir: ' + error.message);
+        } else {
+          carregarQuizAdmin();
+        }
+      }
+    }
+
+    // --- MÓDULO: MENSAGENS RECEBIDAS (FALE CONOSCO) ---
+    async function carregarContatosAdmin() {
+      const tbody = document.getElementById('contatosTableBody');
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">Carregando...</td></tr>';
+
+      const { data, error } = await supabaseClient
+        .from('contatos')
+        .select('*')
+        .order('data', { ascending: false });
+
+      if (error) {
+        console.error("Erro ao carregar mensagens recebidas:", error);
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:red;">Erro ao carregar registros.</td></tr>';
+        return;
+      }
+
+      if (!data || data.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">Nenhuma mensagem recebida ainda.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = '';
+      data.forEach(item => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${item.nome || 'Anônimo'}</strong></td>
+          <td>${item.email}</td>
+          <td>${item.assunto}</td>
+          <td>${item.mensagem}</td>
+          <td>
+            <button class="btn-action btn-delete" onclick="deletarContato('${item.id}')">Excluir</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function deletarContato(id) {
+      if (confirm('Deseja excluir esta mensagem recebida?')) {
+        const { error } = await supabaseClient
+          .from('contatos')
+          .delete()
+          .eq('id', id);
+
+        if (error) {
+          alert('Erro ao excluir: ' + error.message);
+        } else {
+          carregarContatosAdmin();
+        }
+      }
+    }
+
+    // Inicialização das listas ao carregar a página
+    document.addEventListener('DOMContentLoaded', () => {
+      carregarNoticiasAdmin();
+      carregarGolpesAdmin();
+      carregarGlossarioAdmin();
+      carregarMensagensAdmin();
+      carregarQuizAdmin();
+      carregarContatosAdmin();
+    });
+  </script>
+</body>
+</html> 

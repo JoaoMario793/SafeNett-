@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Juice Jacking</title>
+    <link rel="stylesheet" href="noticia3.css">
+
+
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Inter:wght@500;700&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+     background: linear-gradient(to right, #000000, #2E0854);
+    color: #eaeaea;
+    font-family: 'Inter', sans-serif;
+    line-height: 1.6;
+    min-height: 100vh;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 40px auto;
+    padding: 20px;
+    border: 1px solid #333;
+    background-color: #111;
+    border-radius: 8px;
+}
+
+.data {
+    color: #aaa;
+    font-size: 0.9rem;
+    margin-bottom: 10px;
+}
+
+h1 {
+    font-size: 2.5rem;
+    margin-bottom: 10px;
+}
+
+h2 {
+    font-size: 1.2rem;
+    color: #ccc;
+    font-weight: 600;
+    margin-bottom: 30px;
+}
+
+.texto-imagem {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.texto {
+    flex: 1;
+    min-width: 300px;
+}
+
+.texto p {
+    margin-bottom: 15px;
+    color: #ddd;
+}
+
+.gov {
+    color: orange;
+    font-weight: bold;
+}
+
+.imagem img {
+    max-width: 300px;
+    width: 100%;
+    border-radius: 8px;
+    border: 2px solid #333;
+}
+
+/* Botão Voltar */
+.botao-voltar {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background-color: #db1111;
+    color: white;
+    border: 2px solid #555;
+    padding: 12px 20px;
+    border-radius: 30px;
+    text-decoration: none;
+    font-size: 1rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+    transition: all 0.3s ease;
+    z-index: 999;
+}
+
+.botao-voltar:hover {
+    background-color: #333;
+    color: red;
+    border-color: red;
+    transform: scale(1.05);
+}
+
+    </style>
+
+
+</head>
+<body>
+
+<div class="particles" id="particles"></div>
+
+    <div class="container">
+        <div class="content">
+            <p class="data"> • 2 min de leitura</p>
+             <h1>O Perigo do Juice Jacking</h1>
+           <h2>Entenda como criminosos utilizam tótems de recarga públicos para roubar seus dados pessoais.</h2>
+
+            <div class="texto-imagem">
+               <div class="texto">
+
+                    <p>
+                        Imagine que você está em um aeroporto ou shopping, sua bateria está acabando e você encontra um tótem de recarga gratuito. Parece a salvação, certo? Mas esse gesto simples pode abrir as portas do seu celular para criminosos através do <span class="destaque-vermelho">Juice Jacking</span>.
+                    </p>
+                    <p>
+                        Este golpe ocorre quando invasores modificam as portas USB de locais públicos. Ao conectar seu cabo diretamente na entrada USB, o dispositivo não apenas recebe energia, mas também inicia uma transferência oculta de dados. Em segundos, malwares podem ser instalados ou suas fotos, senhas e aplicativos bancários podem ser acessados.
+                    </p>
+                    <p>
+                        Especialistas alertam que o ataque é silencioso. O usuário acredita que o celular está apenas carregando, enquanto uma "mão invisível" copia informações sensíveis. No Brasil, esse tipo de crime tem crescido em rodoviárias e grandes centros comerciais, aproveitando o desespero de quem precisa de carga imediata.
+                    </p>
+                    <p>
+                        A legislação brasileira prevê penas severas para esse tipo de invasão de dispositivo informático, podendo chegar a <span class="destaque-vermelho">8 anos de reclusão</span>. No entanto, a prevenção ainda é a melhor ferramenta contra esses ataques físicos.
+                    </p>
+                    <p>
+                        <strong>Dicas de Segurança:</strong><br>
+                        1. Use sempre o seu próprio adaptador de tomada (o plugue), nunca apenas o cabo USB.<br>
+                        2. Se precisar carregar em tótems, use um carregador portátil (Power Bank).<br>
+                        3. Utilize adaptadores "USB Condom", que bloqueiam a troca de dados e permitem apenas a passagem de energia.
+                    </p>
+ 
+ 
+</div>
+</div>
+
+                <div class="imagem">
+                    <img src="imgn9.jfif" alt="Imagem da notícia">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Botão Voltar -->
+    <a href="noticias_melhorada.html" class="botao-voltar">⬅ Voltar</a>
+<a href="noticias_melhorada.html" class="botao-voltar">⬅ Voltar</a>
+
+
+<script>
+function adicionarComentario() {
+  const texto = document.getElementById("novo-comentario").value.trim();
+  if (!texto) return;
+
+  const container = document.getElementById("comentarios-container");
+  const div = criarComentario(texto);
+  container.appendChild(div);
+  document.getElementById("novo-comentario").value = "";
+}
+
+function criarComentario(texto) {
+  const div = document.createElement("div");
+  div.className = "comentario";
+  div.innerHTML = `
+    <p>${texto}</p>
+    <button onclick="curtirComentario(this)">👍 <span>0</span></button>
+    <button onclick="responderComentario(this)">Responder</button>
+    <div class="respostas"></div>
+  `;
+  return div;
+}
+
+function curtirComentario(botao) {
+  const span = botao.querySelector("span");
+  span.textContent = parseInt(span.textContent) + 1;
+}
+
+function responderComentario(botao) {
+  const container = botao.parentElement.querySelector(".respostas");
+  const area = document.createElement("div");
+  area.innerHTML = `
+    <textarea placeholder="Responder..."></textarea>
+    <button class="botao-comentar" onclick="enviarResposta(this)">Enviar</button>
+  `;
+  container.appendChild(area);
+}
+
+function enviarResposta(botao) {
+  const textarea = botao.previousElementSibling;
+  const texto = textarea.value.trim();
+  if (!texto) return;
+
+  const resposta = document.createElement("div");
+  resposta.className = "comentario resposta";
+  resposta.innerHTML = `
+    <p>${texto}</p>
+    <button onclick="curtirComentario(this)">👍 <span>0</span></button>
+  `;
+  botao.parentElement.parentElement.appendChild(resposta);
+  botao.parentElement.remove();
+}
+</script>
+
+
+<script>
+function createParticles() {
+    const particlesContainer = document.getElementById('particles');
+    const particleCount = 50; // pode mudar esse número
+
+    for (let i = 0; i < particleCount; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+        particle.style.left = Math.random() * 100 + '%';
+        particle.style.top = Math.random() * 100 + '%';
+        particle.style.animationDelay = Math.random() * 6 + 's';
+        particle.style.animationDuration = (Math.random() * 4 + 4) + 's';
+        particlesContainer.appendChild(particle);
+    }
+}
+
+createParticles();
+</script>
+
+</body>
+</html>

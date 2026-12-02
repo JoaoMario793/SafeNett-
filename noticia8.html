@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Golpe do amor</title>
+    <link rel="stylesheet" href="noticia4.css">
+
+<style>
+
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@500;700&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+     background: linear-gradient(to right, #000000, #2E0854);
+    color: #eaeaea;
+    font-family: 'Inter', sans-serif;
+    line-height: 1.6;
+    min-height: 100vh;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 40px auto;
+    padding: 20px;
+    border: 1px solid #333;
+    background-color: #111;
+    border-radius: 8px;
+}
+
+.data {
+    color: #aaa;
+    font-size: 0.9rem;
+    margin-bottom: 10px;
+}
+
+h1 {
+    font-size: 2.5rem;
+    margin-bottom: 10px;
+}
+
+h2 {
+    font-size: 1.2rem;
+    color: #ccc;
+    font-weight: 600;
+    margin-bottom: 30px;
+}
+
+.texto-imagem {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.texto {
+    flex: 1;
+    min-width: 300px;
+}
+
+.texto p {
+    margin-bottom: 15px;
+    color: #ddd;
+}
+
+.gov {
+    color: orange;
+    font-weight: bold;
+}
+
+.imagem img {
+    max-width: 300px;
+    width: 100%;
+    border-radius: 8px;
+    border: 2px solid #333;
+}
+
+/* Botão Voltar */
+.botao-voltar {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background-color: #db1111;
+    color: white;
+    border: 2px solid #555;
+    padding: 12px 20px;
+    border-radius: 30px;
+    text-decoration: none;
+    font-size: 1rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+    transition: all 0.3s ease;
+    z-index: 999;
+}
+
+.botao-voltar:hover {
+    background-color: #333;
+    color: red;
+    border-color: red;
+    transform: scale(1.05);
+}
+
+</style>
+
+</head>
+<body>
+
+   <div class="particles" id="particles"></div>
+
+    <div class="container">
+        <div class="content">
+            <p class="data"> • 1 min de leitura</p>
+<h1>Idosa quase cai em golpe ao pensar que ajudava a filha</h1>
+  <h2>Golpistas usam dados pessoais e falsa urgência para induzir vítimas a transferir dinheiro</h2>
+
+
+            <div class="texto-imagem">
+               <div class="texto">
+ 
+  <p>No vídeo, uma idosa conta que recebeu uma ligação de uma pessoa supostamente em apuros, afirmando ser sua filha em situação de emergência. A "filha" mencionou detalhes reais, como apelidos e eventos pessoais, para ganhar confiança.</p>
+
+  <p>Pressionada pela emoção, a idosa quase transferiu o dinheiro pedido antes de desconfiar. Graças à atenção a um detalhe específico (discrepância na voz), percebeu que se tratava de um golpe e interrompeu a ação a tempo.</p>
+
+  <p>Essa técnica, conhecida como “golpe do falso parente”, utiliza engenharia social e dados pessoais recolhidos nas redes sociais ou em vazamentos.</p>
+
+  <p>O vídeo, levado ao ar recentemente, traz alertas de especialistas sobre manter a calma, confirmar a identidade da pessoa por meio de vídeo-chamada ou contato direto e nunca fazer transferências sem certificar a veracidade da ligação.</p>
+</div>
+</div>
+
+                <div class="imagem">
+                    <img src="imgn8.jfif" alt="Imagem da reportagem">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Botão Voltar -->
+    <a href="noticias_melhorada.html" class="botao-voltar">⬅ Voltar</a>
+<a href="noticias_melhorada.html" class="botao-voltar">⬅ Voltar</a>
+
+
+<script>
+function adicionarComentario() {
+  const texto = document.getElementById("novo-comentario").value.trim();
+  if (!texto) return;
+
+  const container = document.getElementById("comentarios-container");
+  const div = criarComentario(texto);
+  container.appendChild(div);
+  document.getElementById("novo-comentario").value = "";
+}
+
+function criarComentario(texto) {
+  const div = document.createElement("div");
+  div.className = "comentario";
+  div.innerHTML = `
+    <p>${texto}</p>
+    <button onclick="curtirComentario(this)">👍 <span>0</span></button>
+    <button onclick="responderComentario(this)">Responder</button>
+    <div class="respostas"></div>
+  `;
+  return div;
+}
+
+function curtirComentario(botao) {
+  const span = botao.querySelector("span");
+  span.textContent = parseInt(span.textContent) + 1;
+}
+
+function responderComentario(botao) {
+  const container = botao.parentElement.querySelector(".respostas");
+  const area = document.createElement("div");
+  area.innerHTML = `
+    <textarea placeholder="Responder..."></textarea>
+    <button class="botao-comentar" onclick="enviarResposta(this)">Enviar</button>
+  `;
+  container.appendChild(area);
+}
+
+function enviarResposta(botao) {
+  const textarea = botao.previousElementSibling;
+  const texto = textarea.value.trim();
+  if (!texto) return;
+
+  const resposta = document.createElement("div");
+  resposta.className = "comentario resposta";
+  resposta.innerHTML = `
+    <p>${texto}</p>
+    <button onclick="curtirComentario(this)">👍 <span>0</span></button>
+  `;
+  botao.parentElement.parentElement.appendChild(resposta);
+  botao.parentElement.remove();
+}
+</script>
+
+<script>
+function createParticles() {
+    const particlesContainer = document.getElementById('particles');
+    const particleCount = 50; // pode mudar esse número
+
+    for (let i = 0; i < particleCount; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+        particle.style.left = Math.random() * 100 + '%';
+        particle.style.top = Math.random() * 100 + '%';
+        particle.style.animationDelay = Math.random() * 6 + 's';
+        particle.style.animationDuration = (Math.random() * 4 + 4) + 's';
+        particlesContainer.appendChild(particle);
+    }
+}
+
+createParticles();
+</script>
+</body>
+</html>

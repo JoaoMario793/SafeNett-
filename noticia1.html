@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manipulação de Voz e Imagem</title>
+    <link rel="stylesheet" href="noticia1.css">
+
+    <style>
+
+      * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: linear-gradient(to right, #000000, #2E0854);
+    color: #eaeaea;
+    font-family: 'Inter', sans-serif;
+    line-height: 1.6;
+    min-height: 100vh;
+}
+
+/* Animated particles background */
+    .particles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .particle {
+      position: absolute;
+      width: 2px;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.5);
+      border-radius: 50%;
+      animation: float 6s ease-in-out infinite;
+    }
+
+    /* Glass Card Effect */
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      box-shadow: var(--shadow-light);
+      transition: all 0.3s ease;
+    }
+
+    .glass-card:hover {
+      transform: translateY(-10px);
+      box-shadow: var(--shadow-heavy);
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .content h1 {
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      font-weight: 700;
+      margin-bottom: 20px;
+      background: linear-gradient(135deg, #ffffff 0%, #667eea 100%);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.2;
+    }
+
+
+.container {
+    max-width: 1200px;
+    margin: 40px auto;
+    padding: 20px;
+    border: 1px solid #333;
+    background-color: #111;
+    border-radius: 8px;
+}
+
+.data {
+    color: #aaa;
+    font-size: 0.9rem;
+    margin-bottom: 10px;
+}
+
+h1 {
+    font-size: 2.5rem;
+    margin-bottom: 10px;
+}
+
+h2 {
+    font-size: 1.2rem;
+    color: #ccc;
+    font-weight: 600;
+    margin-bottom: 30px;
+}
+
+.texto-imagem {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.texto {
+    flex: 1;
+    min-width: 300px;
+}
+
+.texto p {
+    margin-bottom: 15px;
+    color: #ddd;
+}
+
+.gov {
+    color: red;
+    font-weight: bold;
+}
+
+.imagem img {
+    max-width: 300px;
+    width: 100%;
+    border-radius: 8px;
+    border: 2px solid #333;
+}
+
+.botao-voltar {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background-color: #db1111;
+    color: white;
+    border: 2px solid #555;
+    padding: 12px 20px;
+    border-radius: 30px;
+    text-decoration: none;
+    font-size: 1rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+    transition: all 0.3s ease;
+    z-index: 999;
+}
+
+.botao-voltar:hover {
+    background-color: #333;
+    color: red;
+    border-color: red;
+    transform: scale(1.05);
+}
+
+.comentarios-container {
+    margin-top: 40px;
+    background-color: #1a1a1a;
+    padding: 20px;
+    border-radius: 10px;
+}
+
+.comentarios-container h3 {
+    margin-bottom: 10px;
+    color: #f0f0f0;
+}
+
+#comentarioForm {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+#comentarioForm textarea,
+#comentarioForm input {
+    padding: 10px;
+    background-color: #222;
+    color: white;
+    border: 1px solid #444;
+    border-radius: 5px;
+}
+
+#comentarioForm button {
+    align-self: flex-end;
+    background-color: #db1111;
+    color: white;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+#comentarioForm button:hover {
+    background-color: #a00;
+}
+
+.ordenar {
+    font-size: 0.9rem;
+    color: #aaa;
+    margin-bottom: 15px;
+}
+
+.ordenar select {
+    background-color: #222;
+    color: #eee;
+    border: 1px solid #444;
+    padding: 5px;
+    border-radius: 4px;
+}
+
+.comentario {
+    background-color: #111;
+    border: 1px solid #333;
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 15px;
+}
+
+.perfil {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.avatar {
+    width: 36px;
+    height: 36px;
+    background-color: #db1111;
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 1rem;
+}
+
+.nome {
+    font-weight: bold;
+}
+
+.tempo {
+    font-size: 0.8rem;
+    color: #999;
+}
+
+.texto {
+    margin: 8px 0;
+    color: #ddd;
+}
+
+.acoes span {
+    margin-right: 20px;
+    cursor: pointer;
+    color: #db1111;
+    font-size: 0.9rem;
+}
+
+.acoes span:hover {
+    text-decoration: underline;
+}
+
+.resposta-form input,
+.resposta-form textarea {
+    width: 100%;
+    padding: 8px;
+    background-color: #222;
+    border: 1px solid #444;
+    border-radius: 5px;
+    color: #eee;
+}
+
+.resposta-form button {
+    background-color: #444;
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    margin-top: 5px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.resposta-form button:hover {
+    background-color: #666;
+}
+
+    </style>
+</head>
+<body>
+
+<div class="particles" id="particles"></div>
+
+
+
+    <div class="container">
+        <div class="content">
+            <p class="data"> • 1 min de leitura</p>
+            <h1>Manipulação de voz e imagem</h1>
+            <h2>Criminosos manipulam vozes e imagens de famosos para aplicar golpes nas redes sociais</h2>
+
+            <div class="texto-imagem">
+                <div class="texto">
+                    <p>
+                        Criminosos têm utilizado inteligência artificial (IA) para manipular vídeos de celebridades e enganar o público. Desta vez, os apresentadores Ratinho e Celso Portiolli, do SBT, foram alvos dessa prática criminosa. Os golpistas editaram vídeos para fazer parecer que ambos promoviam um suposto programa de indenização do governo federal, o que é falso.
+                    </p>
+                    <p>
+                        No caso de Celso Portiolli, o vídeo original mostra o apresentador dando as boas-vindas a César Filho, que retornava ao SBT no início do ano. Já no caso de Ratinho, a manipulação utilizou um vídeo onde ele convidava seguidores para um evento.
+                    </p>
+                    <p>
+                        Os vídeos falsos alegam que o governo lançou um programa para indenizar pessoas que tiveram dados pessoais vazados. Essa informação é completamente inverídica. Em nota, o governo federal alertou que informações sobre serviços públicos devem ser obtidas exclusivamente pelos canais oficiais, como o site <a href="https://www.gov.br/pt-br" class="gov">GOV.BR</a> ou o aplicativo do governo.
+                    </p>
+                    <p>
+                        "A gente manda todos os advogados que a gente tem atrás, às vezes eles acham as pessoas que fizeram isso, mas não acontece nada com as pessoas e continuam fazendo de novo a mesma coisa, então é uma terra sem lei", afirmou Ratinho.
+                    </p>
+                    <p>
+                        A advogada Elaine Keller, especialista em Direito Digital, destacou que a legislação prevê penas severas para crimes de estelionato cometidos na internet. Quando envolvem órgãos governamentais ou empresas públicas, as penas podem ser ainda mais rigorosas, chegando a oito anos de reclusão.
+                    </p>
+                </div>
+
+                <div class="imagem">
+                    <img src="imagemcelso.jpg" alt="Imagem de Celso Portiolli">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Botão Voltar -->
+    <a href="noticias_melhorada.html" class="botao-voltar">⬅ Voltar</a>
+
+<script>
+function adicionarComentario() {
+  const texto = document.getElementById("novo-comentario").value.trim();
+  if (!texto) return;
+
+  const container = document.getElementById("comentarios-container");
+  const div = criarComentario(texto);
+  container.appendChild(div);
+  document.getElementById("novo-comentario").value = "";
+}
+
+function criarComentario(texto) {
+  const div = document.createElement("div");
+  div.className = "comentario";
+  div.innerHTML = `
+    <p>${texto}</p>
+    <button onclick="curtirComentario(this)">👍 <span>0</span></button>
+    <button onclick="responderComentario(this)">Responder</button>
+    <div class="respostas"></div>
+  `;
+  return div;
+}
+
+function curtirComentario(botao) {
+  const span = botao.querySelector("span");
+  span.textContent = parseInt(span.textContent) + 1;
+}
+
+function responderComentario(botao) {
+  const container = botao.parentElement.querySelector(".respostas");
+  const area = document.createElement("div");
+  area.innerHTML = `
+    <textarea placeholder="Responder..."></textarea>
+    <button class="botao-comentar" onclick="enviarResposta(this)">Enviar</button>
+  `;
+  container.appendChild(area);
+}
+
+function enviarResposta(botao) {
+  const textarea = botao.previousElementSibling;
+  const texto = textarea.value.trim();
+  if (!texto) return;
+
+  const resposta = document.createElement("div");
+  resposta.className = "comentario resposta";
+  resposta.innerHTML = `
+    <p>${texto}</p>
+    <button onclick="curtirComentario(this)">👍 <span>0</span></button>
+  `;
+  botao.parentElement.parentElement.appendChild(resposta);
+  botao.parentElement.remove();
+}
+
+
+
+  // Animated particles
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 50;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 6 + 's';
+                particle.style.animationDuration = (Math.random() * 4 + 4) + 's';
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // Header scroll effect
+        window.addEventListener('scroll', () => {
+            const header = document.getElementById('header');
+            if (window.scrollY > 50) {
+                header.classList.add('scrolled');
+            } else {
+                header.classList.remove('scrolled');
+            }
+        });
+
+        // Intersection Observer for fade-in animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('fade-in');
+                }
+            });
+        }, observerOptions);
+
+        // Observe all cards
+        document.querySelectorAll('.card').forEach(card => {
+            observer.observe(card);
+        });
+
+        // Initialize particles
+        createParticles();
+
+        // Add hover effects to cards
+        document.querySelectorAll('.card').forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                card.style.transform = 'translateY(-10px) scale(1.02)';
+            });
+            
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'translateY(0) scale(1)';
+            });
+        });
+</script>
+<script>
+function createParticles() {
+    const particlesContainer = document.getElementById('particles');
+    const particleCount = 50; // pode mudar esse número
+
+    for (let i = 0; i < particleCount; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+        particle.style.left = Math.random() * 100 + '%';
+        particle.style.top = Math.random() * 100 + '%';
+        particle.style.animationDelay = Math.random() * 6 + 's';
+        particle.style.animationDuration = (Math.random() * 4 + 4) + 's';
+        particlesContainer.appendChild(particle);
+    }
+}
+
+createParticles();
+</script>
+
+</body>
+</html>

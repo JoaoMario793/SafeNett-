@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notícias - Safe Net</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- SDK do Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --whatsapp-color: #25D366;
+            --copy-color: #f7b731;
+            --glass-bg: rgba(255, 255, 255, 0.12);
+            --glass-border: rgba(255, 255, 255, 0.25);
+            --text-primary: #ffffff;
+            --text-secondary: #dcdde1;
+            --text-muted: #a5b1c2;
+            --shadow-light: 0 8px 32px rgba(0, 0, 0, 0.1);
+            --shadow-heavy: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(to right, #000000, #2E0854);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        body.menu-open { overflow: hidden; }
+
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0); opacity: 1; }
+            50% { transform: translateY(-20px) rotate(180deg); opacity: 0.5; }
+        }
+
+        /* ===== BOTÃO SAFE NET ===== */
+        .menu-toggle {
+            position: fixed;
+            top: 20px; left: 20px;
+            z-index: 1100;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 22px;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 50px;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            color: var(--text-primary);
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: var(--shadow-light);
+            user-select: none;
+        }
+
+        .menu-toggle:hover {
+            background: rgba(20, 10, 40, 0.9);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px rgba(102, 126, 234, 0.35);
+        }
+
+        .menu-toggle.active {
+            background: rgba(20, 10, 40, 0.95);
+            box-shadow: 0 12px 40px rgba(102, 126, 234, 0.45);
+        }
+
+        .menu-toggle .shield {
+            font-size: 1.2rem;
+            filter: drop-shadow(0 0 8px rgba(102, 126, 234, 0.8));
+            transition: transform 0.4s ease;
+        }
+
+        .menu-toggle.active .shield {
+            transform: rotate(-12deg) scale(1.15);
+        }
+
+        .menu-toggle .brand {
+            background: var(--primary-gradient);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 700;
+        }
+
+        .hamburger {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 4px;
+            width: 18px;
+            height: 14px;
+            margin-left: 4px;
+        }
+
+        .hamburger span {
+            display: block;
+            width: 100%;
+            height: 2px;
+            background: var(--text-primary);
+            border-radius: 2px;
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-origin: center;
+        }
+
+        .menu-toggle.active .hamburger span:nth-child(1) {
+            transform: translateY(6px) rotate(45deg);
+        }
+        .menu-toggle.active .hamburger span:nth-child(2) {
+            opacity: 0;
+            transform: scaleX(0);
+        }
+        .menu-toggle.active .hamburger span:nth-child(3) {
+            transform: translateY(-6px) rotate(-45deg);
+        }
+
+        /* ===== PAINEL DO MENU ===== */
+        .menu-panel {
+            position: fixed;
+            top: 0; left: 0;
+            width: 340px;
+            max-width: 90vw;
+            height: 100vh;
+            background: linear-gradient(180deg, rgba(10, 5, 25, 0.98) 0%, rgba(20, 8, 45, 0.98) 100%);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border-right: 1px solid var(--glass-border);
+            z-index: 1050;
+            transform: translateX(-105%);
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+            padding: 100px 25px 30px;
+            overflow-y: auto;
+            box-shadow: 20px 0 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .menu-panel.open { transform: translateX(0); }
+
+        .menu-panel::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: var(--primary-gradient);
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.8);
+        }
+
+        .menu-header {
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .menu-header h2 {
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .menu-header p {
+            font-size: 1.1rem;
+            font-weight: 600;
+            background: var(--primary-gradient);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            flex: 1;
+        }
+
+        .nav-menu a {
+            display: flex;
+            align-items: center;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            padding: 12px 16px;
+            border-radius: 12px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            opacity: 0;
+            transform: translateX(-20px);
+        }
+
+        .menu-panel.open .nav-menu a {
+            animation: slideIn 0.4s ease forwards;
+        }
+
+        .menu-panel.open .nav-menu a:nth-child(1) { animation-delay: 0.10s; }
+        .menu-panel.open .nav-menu a:nth-child(2) { animation-delay: 0.15s; }
+        .menu-panel.open .nav-menu a:nth-child(3) { animation-delay: 0.20s; }
+        .menu-panel.open .nav-menu a:nth-child(4) { animation-delay: 0.25s; }
+        .menu-panel.open .nav-menu a:nth-child(5) { animation-delay: 0.30s; }
+        .menu-panel.open .nav-menu a:nth-child(6) { animation-delay: 0.35s; }
+        .menu-panel.open .nav-menu a:nth-child(7) { animation-delay: 0.40s; }
+        .menu-panel.open .nav-menu a:nth-child(8) { animation-delay: 0.45s; }
+        .menu-panel.open .nav-menu a:nth-child(9) { animation-delay: 0.50s; }
+
+        @keyframes slideIn {
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .nav-menu a::before {
+            content: '';
+            position: absolute;
+            left: 0; top: 0; bottom: 0;
+            width: 3px;
+            background: var(--primary-gradient);
+            transform: scaleY(0);
+            transition: transform 0.3s ease;
+            border-radius: 0 3px 3px 0;
+        }
+
+        .nav-menu a:hover::before,
+        .nav-menu a.active::before { transform: scaleY(1); }
+
+        .nav-menu a:hover {
+            color: var(--text-primary);
+            background: var(--glass-bg);
+            transform: translateX(6px);
+        }
+
+        .nav-menu a.active {
+            color: var(--text-primary);
+            background: rgba(102, 126, 234, 0.18);
+            font-weight: 600;
+        }
+
+        .menu-footer {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid var(--glass-border);
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-align: center;
+            line-height: 1.5;
+        }
+
+        .menu-footer strong {
+            background: var(--primary-gradient);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .menu-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.4s ease;
+            z-index: 1040;
+        }
+
+        .menu-overlay.open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* ===== CONTEÚDO DA PÁGINA ===== */
+        .titulo {
+            padding: 120px 20px 30px;
+            text-align: center;
+            position: relative;
+            z-index: 10;
+        }
+
+        .titulo h2 {
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ffffff 0%, #764ba2 100%);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .filtros {
+            max-width: 1200px;
+            margin: 10px auto;
+            padding: 20px;
+            background: transparent;
+            z-index: 10;
+            position: relative;
+        }
+
+        .filtro-box {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .filtro-box label {
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .filtro-box select {
+            padding: 8px 14px;
+            border-radius: 10px;
+            background: rgba(0,0,0,0.5);
+            color: var(--text-primary);
+            border: 1px solid var(--glass-border);
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        .filtro-box select option {
+            background: #1a1a2e;
+            color: var(--text-primary);
+        }
+
+        .filtro-box select:focus {
+            outline: none;
+            border-color: #667eea;
+            background: rgba(0,0,0,0.7);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            padding: 20px;
+            z-index: 10;
+            position: relative;
+        }
+
+        .card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(25px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow-light);
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--shadow-heavy);
+        }
+
+        iframe {
+            width: 100%;
+            height: 220px;
+            border-radius: 16px;
+            margin-bottom: 15px;
+        }
+
+        .info {
+            flex-grow: 1;
+        }
+
+        .info .data {
+            font-size: 0.9rem;
+            padding: 5px 12px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 12px;
+            margin-bottom: 10px;
+            display: inline-block;
+        }
+
+        .info h3 a {
+            text-decoration: none;
+            color: #fff;
+            background: linear-gradient(135deg, #ffffff 0%, #667eea 100%);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .info p {
+            color: var(--text-secondary);
+            line-height: 1.5;
+            opacity: 0.9;
+            margin-bottom: 15px;
+        }
+
+        .botoes-compartilhar {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            gap: 15px;
+            justify-content: flex-end;
+        }
+
+        .btn-compartilhar {
+            padding: 10px 18px;
+            border: 1px solid var(--glass-border);
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            background: transparent;
+            color: var(--text-primary);
+        }
+
+        .btn-whatsapp {
+            background: var(--whatsapp-color);
+            border: none;
+        }
+
+        .btn-whatsapp:hover {
+            transform: scale(1.05);
+            background: #1da851;
+        }
+
+        .btn-copiar {
+            border: 1px solid var(--text-primary);
+        }
+
+        .btn-copiar:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #4CAF50;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+            z-index: 10000;
+            pointer-events: none;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        /* Footer Padronizado */
+        .footer {
+            background: rgba(0, 0, 0, 0.9);
+            padding: 60px 20px 30px;
+            text-align: center;
+            border-top: 1px solid var(--glass-border);
+            position: relative;
+            z-index: 10;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .footer-nav {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .footer-nav a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            padding: 5px 10px;
+            border-radius: 5px;
+        }
+
+        .footer-nav a:hover {
+            color: var(--text-primary);
+            background: var(--glass-bg);
+        }
+
+        .footer-text {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .menu-toggle {
+                top: 15px; left: 15px;
+                padding: 10px 18px;
+                font-size: 0.9rem;
+            }
+            .menu-toggle .shield { font-size: 1.05rem; }
+
+            .menu-panel {
+                width: 85vw;
+                max-width: 340px;
+                padding: 90px 20px 25px;
+            }
+            .nav-menu a { padding: 14px 14px; font-size: 0.95rem; }
+
+            .titulo { padding: 100px 20px 20px; }
+            .titulo h2 { font-size: 2rem; }
+
+            .filtro-box {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .footer-nav {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .menu-toggle {
+                padding: 9px 14px;
+                font-size: 0.82rem;
+                gap: 7px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="particles" id="particles"></div>
+
+    <!-- ===== BOTÃO SAFE NET ===== -->
+    <button class="menu-toggle" id="menuToggle" aria-label="Abrir menu Safe Net" aria-expanded="false" type="button">
+        <span class="shield">🛡️</span>
+        <span class="brand">SAFE NET</span>
+        <span class="hamburger">
+            <span></span>
+            <span></span>
+            <span></span>
+        </span>
+    </button>
+
+    <!-- ===== OVERLAY ===== -->
+    <div class="menu-overlay" id="menuOverlay"></div>
+
+    <!-- ===== PAINEL DO MENU ===== -->
+    <aside class="menu-panel" id="menuPanel">
+        <div class="menu-header">
+            <h2>Navegação</h2>
+            <p>Safe Net · Proteção Digital</p>
+        </div>
+        <nav class="nav-menu">
+            <a href="index.html">
+                <span>Início</span>
+            </a>
+            <a href="improved_golpes_page.html">
+                <span>Golpes</span>
+            </a>
+            <a href="noticias_melhorada.html" class="active">
+                <span>Notícias</span>
+            </a>
+            <a href="bancomsgf.html">
+                <span>Banco de Mensagens Falsas</span>
+            </a>
+            <a href="glossario.html">
+                <span>Glossário</span>
+            </a>
+            <a href="quiz.html">
+                <span>Quiz</span>
+            </a>
+            <a href="faleconosco.html">
+                <span>Fale Conosco</span>
+            </a>
+            <a href="sobre_nois_improved.html">
+                <span>Sobre nós</span>
+            </a>
+            <a href="login.html">
+                <span>Área restrita</span>
+            </a>
+        </nav>
+        <div class="menu-footer">
+            &copy; 2025 <strong>Safe Net</strong><br>
+            Protegendo você no mundo digital.
+        </div>
+    </aside>
+
+    <!-- ===== CONTEÚDO ===== -->
+    <section class="titulo">
+        <h2>Notícias</h2>
+    </section>
+
+    <section class="filtros">
+        <div class="filtro-box">
+            <label for="categoria">Categoria:</label>
+            <select id="categoria">
+                <option value="tudo">Todas</option>
+                <option value="famosos">Famosos</option>
+                <option value="pix">Pix</option>
+                <option value="golpe-amor">Golpe do Amor</option>
+                <option value="advogado">Advogado</option>
+                <option value="idosa">Idosa</option>
+                <option value="geral">Geral</option>
+            </select>
+
+            <label for="data">Ordenar por:</label>
+            <select id="data">
+                <option value="recente">Mais recentes</option>
+                <option value="antigo">Mais antigos</option>
+            </select>
+        </div>
+    </section>
+
+    <main class="container" id="listaNoticias">
+        <p style="color: white; text-align: center; grid-column: 1 / -1;">Carregando notícias...</p>
+    </main>
+
+    <div class="toast" id="toast">✅ Link copiado com sucesso!</div>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <nav class="footer-nav">
+                <a href="index.html">Início</a>
+                <a href="improved_golpes_page.html">Golpes</a>
+                <a href="noticias_melhorada.html">Notícias</a>
+                <a href="bancomsgf.html">Banco de Mensagens Falsas</a>
+                <a href="glossario.html">Glossário</a>
+                <a href="quiz.html">Quiz</a>
+                <a href="faleconosco.html">Fale Conosco</a>
+                <a href="sobre_nois_improved.html">Sobre nós</a>
+                <a href="login.html">Área restrita</a>
+            </nav>
+            <p class="footer-text">&copy; 2025 Safe Net - Todos os direitos reservados. Protegendo você no mundo digital.</p>
+        </div>
+    </footer>
+
+    <script>
+        // ===== MENU =====
+        const menuToggle = document.getElementById('menuToggle');
+        const menuPanel  = document.getElementById('menuPanel');
+        const menuOverlay = document.getElementById('menuOverlay');
+
+        function openMenu() {
+            menuPanel.classList.add('open');
+            menuOverlay.classList.add('open');
+            menuToggle.classList.add('active');
+            menuToggle.setAttribute('aria-expanded', 'true');
+            document.body.classList.add('menu-open');
+        }
+        function closeMenu() {
+            menuPanel.classList.remove('open');
+            menuOverlay.classList.remove('open');
+            menuToggle.classList.remove('active');
+            menuToggle.setAttribute('aria-expanded', 'false');
+            document.body.classList.remove('menu-open');
+        }
+        function toggleMenu() {
+            if (menuPanel.classList.contains('open')) closeMenu();
+            else openMenu();
+        }
+
+        menuToggle.addEventListener('click', (e) => { e.stopPropagation(); toggleMenu(); });
+        menuOverlay.addEventListener('click', closeMenu);
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && menuPanel.classList.contains('open')) closeMenu();
+        });
+        document.querySelectorAll('.menu-panel .nav-menu a').forEach(link => {
+            link.addEventListener('click', closeMenu);
+        });
+
+        // ===== PARTÍCULAS =====
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 50; i++) {
+                let p = document.createElement('div');
+                p.classList.add('particle');
+                p.style.left = Math.random() * 100 + '%';
+                p.style.top = Math.random() * 100 + '%';
+                p.style.animationDelay = Math.random() * 5 + 's';
+                container.appendChild(p);
+            }
+        }
+        createParticles();
+
+        // ===== SUPABASE =====
+        const SUPABASE_URL = 'https://jhqxiemfbglwsvyxwjvx.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpocXhpZW1mYmdsd3N2eXh3anZ4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg2NzIxMzMsImV4cCI6MjEwNDI0ODEzM30.Nmpt17GWM504rvVMqGzzJzRpejd04dM68wVXbJ647hE';
+        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        const categoriaFiltro = document.getElementById("categoria");
+        const dataFiltro = document.getElementById("data");
+        const container = document.getElementById("listaNoticias");
+
+        categoriaFiltro.addEventListener("change", aplicarFiltrosEDados);
+        dataFiltro.addEventListener("change", aplicarFiltrosEDados);
+
+        async function carregarNoticiasDoSupabase() {
+            try {
+                const { data, error } = await supabaseClient
+                    .from('noticias')
+                    .select('*')
+                    .order('data', { ascending: false });
+
+                if (error) throw error;
+
+                if (!data || data.length === 0) {
+                    container.innerHTML = '<p style="color: white; text-align: center; grid-column: 1 / -1;">Nenhuma notícia encontrada.</p>';
+                    return;
+                }
+
+                container.innerHTML = '';
+
+                data.forEach(noticia => {
+                    const card = document.createElement('div');
+                    card.classList.add('card');
+                    card.setAttribute('data-categoria', noticia.categoria || 'geral');
+                    card.setAttribute('data-data', noticia.created_at || noticia.data || '');
+
+                    const youtubeIframe = noticia.youtube_url
+                        ? `<iframe src="${noticia.youtube_url}" allowfullscreen></iframe>`
+                        : '';
+
+                    card.innerHTML = `
+                        ${youtubeIframe}
+                        <div class="info">
+                            <p class="data">${noticia.data_texto || 'Recente'}</p>
+                            <h3><a href="${noticia.link || '#'}" target="_blank">${noticia.titulo}</a></h3>
+                            <p>${noticia.resumo || noticia.conteudo || ''}</p>
+                        </div>
+                        <div class="botoes-compartilhar">
+                            <button class="btn-compartilhar btn-whatsapp" onclick="compartilharWhatsApp('${noticia.link || ''}', '${(noticia.titulo || '').replace(/'/g, "\\'")}')">
+                                WhatsApp
+                            </button>
+                            <button class="btn-compartilhar btn-copiar" onclick="copiarLink('${noticia.link || ''}')">
+                                Copiar Link
+                            </button>
+                        </div>
+                    `;
+
+                    container.appendChild(card);
+                });
+
+                aplicarFiltrosEDados();
+
+            } catch (error) {
+                console.error('Erro ao buscar notícias:', error.message);
+                container.innerHTML = '<p style="color: red; text-align: center; grid-column: 1 / -1;">Erro ao carregar as notícias do banco de dados.</p>';
+            }
+        }
+
+        function aplicarFiltrosEDados() {
+            const cards = container.querySelectorAll(".card");
+            if (cards.length === 0) return;
+
+            const categoria = categoriaFiltro.value;
+            const ordemData = dataFiltro.value;
+
+            cards.forEach(card => {
+                let cat = card.getAttribute("data-categoria");
+                if (categoria === "tudo" || categoria === cat) {
+                    card.style.display = "flex";
+                    card.style.opacity = "1";
+                    card.style.transform = "translateY(0)";
+                } else {
+                    card.style.opacity = "0";
+                    card.style.transform = "translateY(-20px)";
+                    setTimeout(() => {
+                        card.style.display = "none";
+                    }, 300);
+                }
+            });
+
+            setTimeout(() => {
+                let cardsArray = Array.from(cards).filter(c => c.style.display !== "none");
+                cardsArray.sort((a, b) => {
+                    let da = new Date(a.getAttribute("data-data"));
+                    let db = new Date(b.getAttribute("data-data"));
+                    return ordemData === "recente" ? db - da : da - db;
+                });
+
+                cardsArray.forEach(card => container.appendChild(card));
+            }, 320);
+        }
+
+        document.addEventListener('DOMContentLoaded', carregarNoticiasDoSupabase);
+
+        function compartilharWhatsApp(urlNoticia, tituloNoticia) {
+            const linkCompleto = urlNoticia.startsWith('http') ? urlNoticia : `${window.location.origin}/${urlNoticia}`;
+            const textoMensagem = `🚨 NOTÍCIA URGENTE da Safe Net!\n\nConfira: "${tituloNoticia}"\n\nLink: ${linkCompleto}`;
+            const urlWhatsApp = `https://api.whatsapp.com/send?text=${encodeURIComponent(textoMensagem)}`;
+            window.open(urlWhatsApp, '_blank');
+        }
+
+        function copiarLink(urlNoticia) {
+            const linkCompleto = urlNoticia.startsWith('http') ? urlNoticia : `${window.location.origin}/${urlNoticia}`;
+
+            navigator.clipboard.writeText(linkCompleto).then(() => {
+                showToast();
+            }).catch(err => {
+                const textArea = document.createElement('textarea');
+                textArea.value = linkCompleto;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                showToast();
+            });
+        }
+
+        function showToast() {
+            const toast = document.getElementById('toast');
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

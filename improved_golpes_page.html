@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Golpes | Safe Net</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      --danger-gradient: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+      --glass-bg: rgba(255, 255, 255, 0.1);
+      --glass-border: rgba(255, 255, 255, 0.2);
+      --text-primary: #ffffff;
+      --text-secondary: #e0e6ed;
+      --text-muted: #b2bec3;
+      --shadow-light: 0 8px 32px rgba(0, 0, 0, 0.1);
+      --shadow-heavy: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(to right, #000000, #2E0854);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body.menu-open { overflow: hidden; }
+
+    /* Partículas */
+    .particles {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 1;
+    }
+    .particle {
+      position: absolute; width: 2px; height: 2px;
+      background: rgba(255, 255, 255, 0.5);
+      border-radius: 50%;
+      animation: float 6s ease-in-out infinite;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotate(0deg); opacity: 1; }
+      50% { transform: translateY(-20px) rotate(180deg); opacity: 0.5; }
+    }
+
+    /* ===== BOTÃO SAFE NET ===== */
+    .menu-toggle {
+      position: fixed;
+      top: 20px; left: 20px;
+      z-index: 1100;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 22px;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 50px;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: var(--text-primary);
+      transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: var(--shadow-light);
+      user-select: none;
+    }
+    .menu-toggle:hover {
+      background: rgba(20, 10, 40, 0.9);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 40px rgba(102, 126, 234, 0.35);
+    }
+    .menu-toggle.active {
+      background: rgba(20, 10, 40, 0.95);
+      box-shadow: 0 12px 40px rgba(102, 126, 234, 0.45);
+    }
+    .menu-toggle .shield {
+      font-size: 1.2rem;
+      filter: drop-shadow(0 0 8px rgba(102, 126, 234, 0.8));
+      transition: transform 0.4s ease;
+    }
+    .menu-toggle.active .shield { transform: rotate(-12deg) scale(1.15); }
+    .menu-toggle .brand {
+      background: var(--primary-gradient);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 700;
+    }
+    .hamburger {
+      display: flex; flex-direction: column; justify-content: center;
+      gap: 4px; width: 18px; height: 14px; margin-left: 4px;
+    }
+    .hamburger span {
+      display: block; width: 100%; height: 2px;
+      background: var(--text-primary);
+      border-radius: 2px;
+      transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      transform-origin: center;
+    }
+    .menu-toggle.active .hamburger span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+    .menu-toggle.active .hamburger span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+    .menu-toggle.active .hamburger span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+
+    /* ===== PAINEL ===== */
+    .menu-panel {
+      position: fixed;
+      top: 0; left: 0;
+      width: 340px; max-width: 90vw; height: 100vh;
+      background: linear-gradient(180deg, rgba(10, 5, 25, 0.98) 0%, rgba(20, 8, 45, 0.98) 100%);
+      backdrop-filter: blur(30px);
+      -webkit-backdrop-filter: blur(30px);
+      border-right: 1px solid var(--glass-border);
+      z-index: 1050;
+      transform: translateX(-105%);
+      transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex; flex-direction: column;
+      padding: 100px 25px 30px;
+      overflow-y: auto;
+      box-shadow: 20px 0 60px rgba(0, 0, 0, 0.5);
+    }
+    .menu-panel.open { transform: translateX(0); }
+    .menu-panel::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: var(--primary-gradient);
+      box-shadow: 0 0 20px rgba(102, 126, 234, 0.8);
+    }
+    .menu-header {
+      margin-bottom: 25px; padding-bottom: 20px;
+      border-bottom: 1px solid var(--glass-border);
+    }
+    .menu-header h2 {
+      font-size: 0.75rem; font-weight: 600; letter-spacing: 2px;
+      text-transform: uppercase; color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .menu-header p {
+      font-size: 1.1rem; font-weight: 600;
+      background: var(--primary-gradient);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .nav {
+      display: flex; flex-direction: column; gap: 4px; flex: 1;
+    }
+    .nav a {
+      display: flex; align-items: center; gap: 14px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+      padding: 12px 16px;
+      border-radius: 12px;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative; overflow: hidden;
+      opacity: 0; transform: translateX(-20px);
+      cursor: pointer;
+    }
+    .menu-panel.open .nav a { animation: slideIn 0.4s ease forwards; }
+    .menu-panel.open .nav a:nth-child(1) { animation-delay: 0.10s; }
+    .menu-panel.open .nav a:nth-child(2) { animation-delay: 0.15s; }
+    .menu-panel.open .nav a:nth-child(3) { animation-delay: 0.20s; }
+    .menu-panel.open .nav a:nth-child(4) { animation-delay: 0.25s; }
+    .menu-panel.open .nav a:nth-child(5) { animation-delay: 0.30s; }
+    .menu-panel.open .nav a:nth-child(6) { animation-delay: 0.35s; }
+    .menu-panel.open .nav a:nth-child(7) { animation-delay: 0.40s; }
+    .menu-panel.open .nav a:nth-child(8) { animation-delay: 0.45s; }
+    .menu-panel.open .nav a:nth-child(9) { animation-delay: 0.50s; }
+    @keyframes slideIn { to { opacity: 1; transform: translateX(0); } }
+
+    .nav a::before {
+      content: '';
+      position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+      background: var(--primary-gradient);
+      transform: scaleY(0);
+      transition: transform 0.3s ease;
+      border-radius: 0 3px 3px 0;
+    }
+    .nav a:hover::before, .nav a.active::before { transform: scaleY(1); }
+    .nav a:hover {
+      color: var(--text-primary);
+      background: var(--glass-bg);
+      transform: translateX(6px);
+    }
+    .nav a.active {
+      color: var(--text-primary);
+      background: rgba(102, 126, 234, 0.18);
+      font-weight: 600;
+    }
+    .nav a .nav-icon {
+      font-size: 1.15rem; min-width: 24px; text-align: center;
+      filter: drop-shadow(0 0 6px rgba(102, 126, 234, 0.4));
+    }
+    .nav a .nav-label { flex: 1; }
+
+    .menu-footer {
+      margin-top: 20px; padding-top: 20px;
+      border-top: 1px solid var(--glass-border);
+      font-size: 0.75rem; color: var(--text-muted);
+      text-align: center; line-height: 1.5;
+    }
+    .menu-footer strong {
+      background: var(--primary-gradient);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .menu-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      opacity: 0; visibility: hidden;
+      transition: all 0.4s ease;
+      z-index: 1040;
+    }
+    .menu-overlay.open { opacity: 1; visibility: visible; }
+
+    /* ===== CONTEÚDO DA PÁGINA ===== */
+    main {
+      position: relative;
+      z-index: 10;
+      padding: 40px 20px 80px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .hero {
+      text-align: center;
+      padding: 120px 20px 40px;
+      position: relative;
+      z-index: 10;
+    }
+    .hero h2 {
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 700;
+      background: linear-gradient(135deg, #ffffff 0%, #667eea 100%);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.2;
+    }
+
+    /* Barra de busca */
+    .search-bar {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      max-width: 700px;
+      margin: 0 auto 60px;
+      padding: 0 20px;
+      position: relative;
+      z-index: 10;
+    }
+    .search-bar input {
+      flex: 1;
+      padding: 14px 20px;
+      border-radius: 50px;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(20px);
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      font-size: 1rem;
+      outline: none;
+      transition: all 0.3s ease;
+    }
+    .search-bar input::placeholder { color: var(--text-muted); }
+    .search-bar input:focus {
+      border-color: rgba(102, 126, 234, 0.7);
+      background: rgba(255, 255, 255, 0.12);
+      box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.15);
+    }
+    .btn-lupa {
+      padding: 14px 22px;
+      border-radius: 50px;
+      border: none;
+      background: var(--primary-gradient);
+      color: white;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: var(--shadow-light);
+    }
+    .btn-lupa:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px rgba(102, 126, 234, 0.4);
+    }
+
+    /* Blocos de golpes */
+    .scam-block {
+      display: flex;
+      align-items: center;
+      gap: 30px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 30px;
+      margin-bottom: 30px;
+      transition: all 0.3s ease;
+      box-shadow: var(--shadow-light);
+      /* Offset para não ficar escondido atrás do botão SAFE NET ao usar âncora */
+      scroll-margin-top: 100px;
+    }
+    .scam-block:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-heavy);
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+    .scam-block .icon {
+      min-width: 90px;
+      height: 90px;
+      background: var(--primary-gradient);
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 8px 24px rgba(102, 126, 234, 0.35);
+      overflow: hidden;
+      padding: 10px;
+    }
+    .scam-block .icon img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 2px 6px rgba(0,0,0,0.3));
+    }
+    .scam-block .text { flex: 1; }
+    .scam-block .text h3 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      background: linear-gradient(135deg, #ffffff 0%, #667eea 100%);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .scam-block .text p {
+      color: var(--text-secondary);
+      line-height: 1.7;
+      margin-bottom: 10px;
+      font-size: 1rem;
+    }
+    .scam-block .text p strong { color: var(--text-primary); }
+    .scam-block .video { flex-shrink: 0; }
+    .scam-block .video iframe {
+      border-radius: 15px;
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-light);
+      display: block;
+    }
+
+    /* Outros vídeos */
+    .outros {
+      margin-top: 80px;
+      padding: 40px 20px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      text-align: center;
+    }
+    .outros h3 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin-bottom: 30px;
+      background: var(--primary-gradient);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .outros-videos {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 20px;
+    }
+    .outros-videos iframe {
+      border-radius: 15px;
+      border: 1px solid var(--glass-border);
+      max-width: 100%;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 900px) {
+      .scam-block {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .scam-block .video { width: 100%; }
+      .scam-block .video iframe { width: 100%; height: auto; aspect-ratio: 4/3; }
+    }
+
+    @media (max-width: 768px) {
+      .menu-toggle {
+        top: 15px; left: 15px;
+        padding: 10px 18px;
+        font-size: 0.9rem;
+      }
+      .menu-toggle .shield { font-size: 1.05rem; }
+      .menu-panel {
+        width: 85vw;
+        max-width: 340px;
+        padding: 90px 20px 25px;
+      }
+      .nav a { padding: 14px 14px; font-size: 0.95rem; }
+      .hero { padding: 100px 20px 30px; }
+      main { padding: 20px 15px 60px; }
+      .scam-block { padding: 20px; }
+      .scam-block .icon { min-width: 70px; height: 70px; }
+      .scam-block .text h3 { font-size: 1.25rem; }
+      .scam-block .text p { font-size: 0.95rem; }
+    }
+
+    @media (max-width: 400px) {
+      .menu-toggle { padding: 9px 14px; font-size: 0.82rem; gap: 7px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="particles" id="particles"></div>
+
+  <!-- ===== BOTÃO SAFE NET ===== -->
+  <button class="menu-toggle" id="menuToggle" aria-label="Abrir menu Safe Net" aria-expanded="false" type="button">
+    <span class="shield">🛡️</span>
+    <span class="brand">SAFE NET</span>
+    <span class="hamburger">
+      <span></span>
+      <span></span>
+      <span></span>
+    </span>
+  </button>
+
+  <!-- ===== OVERLAY ===== -->
+  <div class="menu-overlay" id="menuOverlay"></div>
+
+  <!-- ===== PAINEL DO MENU ===== -->
+  <aside class="menu-panel" id="menuPanel">
+    <div class="menu-header">
+      <h2>Navegação</h2>
+      <p>Safe Net · Proteção Digital</p>
+    </div>
+    <nav class="nav">
+      <a href="index.html">
+        <span class="nav-label">Início</span>
+      </a>
+      <a href="golpes.html" class="active">
+        <span class="nav-label">Golpes</span>
+      </a>
+      <a href="noticias_melhorada.html">
+        <span class="nav-label">Notícias</span>
+      </a>
+      <a href="bancomsgf.html">
+        <span class="nav-label">Banco de Mensagens Falsas</span>
+      </a>
+      <a href="glossario.html">
+        <span class="nav-label">Glossário</span>
+      </a>
+      <a href="quiz.html">
+        <span class="nav-label">Quiz</span>
+      </a>
+      <a href="faleconosco.html">
+        <span class="nav-label">Fale Conosco</span>
+      </a>
+      <a href="sobre_nois_improved.html">
+        <span class="nav-label">Sobre nós</span>
+      </a>
+      <a href="login.html">
+        <span class="nav-label">Área restrita</span>
+      </a>
+    </nav>
+    <div class="menu-footer">
+      &copy; 2025 <strong>Safe Net</strong><br>
+      Protegendo você no mundo digital.
+    </div>
+  </aside>
+
+  <!-- ===== HERO ===== -->
+  <section class="hero">
+    <h2>Descubra como se prevenir</h2>
+  </section>
+
+  <!-- ===== BUSCA ===== -->
+  <div class="search-bar">
+    <input type="text" id="buscaGolpe" placeholder="Buscar golpes..." />
+    <button onclick="filtrarGolpes()" class="btn-lupa" aria-label="Buscar">🔍</button>
+  </div>
+
+  <!-- ===== CONTEÚDO ===== -->
+  <main>
+    <!-- Golpe do WhatsApp -->
+    <div class="scam-block" id="zapzap">
+      <div class="icon whatsapp">
+        <img src="zapzap.png" alt="Ícone WhatsApp">
+      </div>
+      <div class="text">
+        <h3>Golpe do WhatsApp</h3>
+        <p>Não clique em links ou downloads: Evite clicar em links ou baixar arquivos enviados por desconhecidos. Verifique a autenticidade: Confirme se a mensagem é de um contato conhecido ou de uma fonte legítima. Desconfie de promessas tentadoras: Ofertas irrealistas ou prêmios inexistentes são comuns em golpes. Não forneça informações pessoais: Nunca compartilhe dados confidenciais, como senhas, números de cartão ou documentos.
+Use autenticação de dois fatores: Ative a autenticação de dois fatores em suas contas para adicionar uma camada de segurança.</p>
+        <p><strong>O vídeo a seguir lhe ajudará a entender mais sobre o golpe:</strong></p>
+      </div>
+      <div class="video">
+        <iframe width="400" height="300" src="https://www.youtube.com/embed/DZXmpbr13a0?si=jn4h4MY5-C65m7HI" allowfullscreen></iframe>
+      </div>
+    </div>
+
+    <!-- Golpe Bancário -->
+    <div class="scam-block" id="bancario">
+      <div class="icon bank">
+        <img src="banco.png" alt="Ícone Banco">
+      </div>
+      <div class="text">
+        <h3>Golpe Bancário</h3>
+        <p>Verifique a identidade: Confirme se o contato é legítimo, verificando o nome e cargo da atendente. Não forneça informações confidenciais: Nunca compartilhe senhas, números de cartão, código de segurança ou dados pessoais.  Desconfie de pedidos urgentes: Golpistas criam senso de urgência para induzir erros. Verifique o número de telefone: Confirme se o número é oficial do banco. Não clique em links suspeitos: Evite links enviados por e-mail ou mensagem.</p>
+        <p><strong>O vídeo a seguir lhe ajudará a entender mais sobre o golpe:</strong></p>
+      </div>
+      <div class="video">
+        <iframe width="400" height="300" src="https://www.youtube.com/embed/qxWvDcxVmUY" title="Golpistas invadem celular de mulher e roubam R$ 255 mil de conta do Nubank; vítima detalha golpe" allowfullscreen></iframe>
+      </div>
+    </div>
+
+    <!-- Golpe de Ligações -->
+    <div class="scam-block" id="telefone">
+      <div class="icon phone">
+        <img src="telefone.png" alt="Ícone Telefone">
+      </div>
+      <div class="text">
+        <h3>Golpe de Ligações</h3>
+        <p>Desconfie de ofertas ou cobranças inesperadas: Se receber uma ligação de alguém oferecendo algo muito vantajoso ou exigindo pagamento imediato, desconfie. Golpistas frequentemente criam urgência para manipular a vítima.
+Não forneça informações pessoais: Evite compartilhar dados como números de documentos (CPF, RG), senhas, informações bancárias ou dados pessoais por telefone. Empresas sérias nunca pedem essas informações de forma abrupta.
+Verifique a identidade do chamador: Se a ligação for de uma empresa, peça para retornar o contato usando o número oficial disponível no site ou em documentos oficiais, e não o número fornecido pelo interlocutor.</p>
+        <p><strong>O vídeo a seguir lhe ajudará a entender mais sobre o golpe:</strong></p>
+      </div>
+      <div class="video">
+        <iframe width="400" height="300" src="https://www.youtube.com/embed/ruLegh2dm_I" title="Policial engana criminoso em tentativa de golpe do falso sequestro com Pix e vídeo viraliza; confira" allowfullscreen></iframe>
+      </div>
+    </div>
+
+    <!-- Golpe via SMS -->
+    <div class="scam-block" id="sms">
+      <div class="icon SMS">
+        <img src="sms.png" alt="Ícone SMS">
+      </div>
+      <div class="text">
+        <h3>Golpe via SMS</h3>
+        <p>Não responda: Ignore mensagens suspeitas.
+Não clique em links: Evite links ou códigos enviados por desconhecidos.
+Não forneça informações pessoais: Nunca compartilhe dados confidenciais.
+Use autenticação de dois fatores: Ative em suas contas. Mantenha o celular atualizado: Garanta que o sistema operacional e aplicativos estejam atualizados.</p>
+        <p><strong>O vídeo a seguir lhe ajudará a entender mais sobre o golpe:</strong></p>
+      </div>
+      <div class="video">
+        <iframe width="400" height="300" src="https://www.youtube.com/embed/Nob-GFEFoQA" title="Crime usa seus dados, operadoras não são punidas, e golpes de SMS disparam" allowfullscreen></iframe>
+      </div>
+    </div>
+
+    <!-- Golpe do Suporte Técnico -->
+    <div class="scam-block" id="suporte">
+      <div class="icon support">
+        <img src="suport.png" alt="Ícone Suporte Técnico">
+      </div>
+      <div class="text">
+        <h3>Golpe do Suporte Técnico</h3>
+        <p>Golpistas fingem ser de empresas conhecidas, como Microsoft ou operadoras, e dizem que seu dispositivo está com problemas graves. Eles pedem para instalar programas que permitem acesso remoto, alegando que vão “ajudar”. Com isso, conseguem controlar seu computador ou celular, podendo roubar dados, instalar vírus ou fazer transferências. Para se proteger, nunca permita acesso remoto a estranhos e só entre em contato com o suporte pelos canais oficiais.</p>
+        <p><strong>O vídeo a seguir lhe ajudará a entender mais sobre o golpe:</strong></p>
+      </div>
+      <div class="video">
+        <iframe width="400" height="300" src="https://www.youtube.com/embed/VRc9n_e4tD8" allowfullscreen></iframe>
+      </div>
+    </div>
+
+    <!-- Golpe do Falso Sequestro -->
+    <div class="scam-block" id="sequestro">
+      <div class="icon sequestro">
+        <img src="sequestro.png" alt="Ícone Sequestro">
+      </div>
+      <div class="text">
+        <h3>Golpe do Falso Sequestro</h3>
+        <p>Você recebe uma ligação em que alguém afirma ter sequestrado um parente. Muitas vezes há gritos ou choros ao fundo para causar pânico. Os criminosos pressionam para que você pague um resgate e não desligue. É uma farsa emocional. Mantenha a calma, tente contato direto com a pessoa supostamente sequestrada e nunca forneça dados pessoais durante a chamada. Sempre denuncie à polícia.</p>
+        <p><strong>O vídeo a seguir lhe ajudará a entender mais sobre o golpe:</strong></p>
+      </div>
+      <div class="video">
+        <iframe width="400" height="300" src="https://www.youtube.com/embed/7JgQWDz3S6I" allowfullscreen></iframe>
+      </div>
+    </div>
+
+    <!-- Golpe do Boleto Falso -->
+    <div class="scam-block" id="boleto">
+      <div class="icon boleto">
+        <img src="boleto.png" alt="Ícone Boleto">
+      </div>
+      <div class="text">
+        <h3>Golpe do Boleto Falso</h3>
+        <p>Golpistas criam boletos bancários com aparência legítima, mas com dados de pagamento alterados. Eles podem ser enviados por e-mail, WhatsApp ou estar em sites falsos. Quando a vítima paga, o dinheiro vai para o criminoso, e a dívida real continua. Verifique sempre o nome do beneficiário antes de pagar e gere boletos apenas pelos sites ou apps oficiais das empresas.</p>
+        <p><strong>O vídeo a seguir lhe ajudará a entender mais sobre o golpe:</strong></p>
+      </div>
+      <div class="video">
+        <iframe width="400" height="300" src="https://www.youtube.com/embed/Tbqe1JN0Rog" allowfullscreen></iframe>
+      </div>
+    </div>
+
+    <!-- Golpe no Instagram -->
+    <div class="scam-block" id="instagram">
+      <div class="icon instagram">
+        <img src="instagram (2).png" alt="Ícone Instagram">
+      </div>
+      <div class="text">
+        <h3>Golpe no Instagram</h3>
+        <p>Criminosos invadem perfis do Instagram e usam essas contas para aplicar golpes, geralmente pedindo dinheiro ou enviando links maliciosos para os seguidores da vítima. Para evitar, é essencial ativar a autenticação em dois fatores, não compartilhar códigos recebidos por SMS com ninguém e usar senhas fortes e exclusivas para cada rede social.</p>
+        <p><strong>O vídeo a seguir lhe ajudará a entender mais sobre o golpe:</strong></p>
+      </div>
+      <div class="video">
+        <iframe width="400" height="300" src="https://www.youtube.com/embed/rxNWCIl-NwQ" allowfullscreen></iframe>
+      </div>
+    </div>
+
+    <!-- Golpe de Investimento Falso -->
+    <div class="scam-block" id="investimento">
+      <div class="icon investimento">
+        <img src="investimento.png" alt="Ícone Investimento">
+      </div>
+      <div class="text">
+        <h3>Golpe de Investimento Falso</h3>
+        <p>São ofertas de investimentos com retorno rápido e alto lucro, normalmente envolvendo criptomoedas ou ações. Os golpistas usam promessas exageradas para convencer a vítima a investir e continuar aplicando mais dinheiro. No fim, a vítima perde tudo. Desconfie de ganhos fáceis, pesquise a empresa envolvida e nunca invista sem entender bem onde está colocando seu dinheiro.</p>
+        <p><strong>O vídeo a seguir lhe ajudará a entender mais sobre o golpe:</strong></p>
+      </div>
+      <div class="video">
+        <iframe width="400" height="300" src="https://www.youtube.com/embed/srIYGAJJ-bs" allowfullscreen></iframe>
+      </div>
+    </div>
+
+    <!-- Golpe do QR Code -->
+    <div class="scam-block" id="qrcode">
+      <div class="icon qrcode">
+        <img src="qrcode.png" alt="Ícone QR Code">
+      </div>
+      <div class="text">
+        <h3>Golpe do QR Code</h3>
+        <p>Criminosos colocam QR Codes adulterados em cima de códigos legítimos ou os enviam por mensagem. Ao escanear, você pode ser direcionado a páginas falsas que roubam seus dados ou instalam vírus. Evite escanear códigos em locais duvidosos, sempre confira o endereço para onde o código te leva e prefira acessar links diretamente, sem depender do QR.</p>
+        <p><strong>O vídeo a seguir lhe ajudará a entender mais sobre o golpe:</strong></p>
+      </div>
+      <div class="video">
+        <iframe width="400" height="300" src="https://www.youtube.com/embed/4_IfTDu0_48" allowfullscreen></iframe>
+      </div>
+    </div>
+
+    <!-- Golpe dos 6 Dígitos -->
+    <div class="scam-block" id="digitos">
+      <div class="icon digitos">
+        <img src="seisdigitos-removebg-preview.png" alt="Ícone 6 Dígitos">
+      </div>
+      <div class="text">
+        <h3>Golpe dos 6 Dígitos</h3>
+        <p>Você recebe um código de verificação por SMS, geralmente do WhatsApp, e logo alguém entra em contato fingindo ser da empresa, pedindo o código. Se você informar, sua conta pode ser invadida e usada para enganar seus contatos. Nunca compartilhe códigos recebidos por mensagem e ative a verificação em duas etapas para maior segurança.</p>
+        <p><strong>O vídeo a seguir lhe ajudará a entender mais sobre o golpe:</strong></p>
+      </div>
+      <div class="video">
+        <iframe width="400" height="300" src="https://www.youtube.com/embed/oWEyif6kwWM" allowfullscreen></iframe>
+      </div>
+    </div>
+
+    <!-- Outros vídeos -->
+    <section class="outros">
+      <h3>Outros tipos de golpes</h3>
+      <div class="outros-videos">
+        <iframe width="400" height="300" src="https://www.youtube.com/embed/xBT_WiBPBGI?si=6PN-Hpz5CZrOJcXp" allowfullscreen></iframe>
+        <iframe width="400" height="300" src="https://www.youtube.com/embed/JEP9pmN2GEM?si=dbt1Trr5-a3u_Bkj" allowfullscreen></iframe>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // ===== MENU =====
+    const menuToggle = document.getElementById('menuToggle');
+    const menuPanel  = document.getElementById('menuPanel');
+    const menuOverlay = document.getElementById('menuOverlay');
+
+    function openMenu() {
+      menuPanel.classList.add('open');
+      menuOverlay.classList.add('open');
+      menuToggle.classList.add('active');
+      menuToggle.setAttribute('aria-expanded', 'true');
+      document.body.classList.add('menu-open');
+    }
+    function closeMenu() {
+      menuPanel.classList.remove('open');
+      menuOverlay.classList.remove('open');
+      menuToggle.classList.remove('active');
+      menuToggle.setAttribute('aria-expanded', 'false');
+      document.body.classList.remove('menu-open');
+    }
+    function toggleMenu() {
+      if (menuPanel.classList.contains('open')) closeMenu();
+      else openMenu();
+    }
+
+    menuToggle.addEventListener('click', (e) => { e.stopPropagation(); toggleMenu(); });
+    menuOverlay.addEventListener('click', closeMenu);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && menuPanel.classList.contains('open')) closeMenu();
+    });
+
+    // ===== PARTÍCULAS =====
+    function createParticles() {
+      const particlesContainer = document.getElementById('particles');
+      for (let i = 0; i < 50; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+        particle.style.left = Math.random() * 100 + '%';
+        particle.style.top = Math.random() * 100 + '%';
+        particle.style.animationDelay = Math.random() * 6 + 's';
+        particle.style.animationDuration = (Math.random() * 4 + 4) + 's';
+        particlesContainer.appendChild(particle);
+      }
+    }
+    createParticles();
+
+    // ===== BUSCA =====
+    function filtrarGolpes() {
+      const input = document.getElementById("buscaGolpe");
+      const filtro = input.value.toLowerCase();
+      const blocos = document.querySelectorAll(".scam-block");
+      blocos.forEach((bloco) => {
+        const texto = bloco.innerText.toLowerCase();
+        bloco.style.display = texto.includes(filtro) ? "flex" : "none";
+      });
+    }
+    document.getElementById("buscaGolpe").addEventListener("keyup", (e) => {
+      if (e.key === "Enter") filtrarGolpes();
+    });
+  </script>
+</body>
+</html>

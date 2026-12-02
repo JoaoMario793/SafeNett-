@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ratinho cai em golpe</title>
+    <link rel="stylesheet" href="noticia2.css">
+
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Inter:wght@500;700&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+     background: linear-gradient(to right, #000000, #2E0854);
+    color: #eaeaea;
+    font-family: 'Inter', sans-serif;
+    line-height: 1.6;
+    min-height: 100vh;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 40px auto;
+    padding: 20px;
+    border: 1px solid #333;
+    background-color: #111;
+    border-radius: 8px;
+}
+
+.data {
+    color: #aaa;
+    font-size: 0.9rem;
+    margin-bottom: 10px;
+}
+
+h1 {
+    font-size: 2.5rem;
+    margin-bottom: 10px;
+}
+
+h2 {
+    font-size: 1.2rem;
+    color: #ccc;
+    font-weight: 600;
+    margin-bottom: 30px;
+}
+
+.texto-imagem {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.texto {
+    flex: 1;
+    min-width: 300px;
+}
+
+.texto p {
+    margin-bottom: 15px;
+    color: #ddd;
+}
+
+.gov {
+    color: orange;
+    font-weight: bold;
+}
+
+.imagem img {
+    max-width: 300px;
+    width: 100%;
+    border-radius: 8px;
+    border: 2px solid #333;
+}
+
+/* Botão Voltar */
+.botao-voltar {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background-color: #db1111;
+    color: white;
+    border: 2px solid #555;
+    padding: 12px 20px;
+    border-radius: 30px;
+    text-decoration: none;
+    font-size: 1rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+    transition: all 0.3s ease;
+    z-index: 999;
+}
+
+.botao-voltar:hover {
+    background-color: #333;
+    color: red;
+    border-color: red;
+    transform: scale(1.05);
+}
+
+    </style>
+
+
+</head>
+<body>
+
+<div class="particles" id="particles"></div>
+
+
+    <div class="container">
+        <div class="content">
+            <p class="data"> • 1 min de leitura</p>
+            <h1>Ratinho cai em golpe do Pix e perde R$ 50 mil</h1>
+            <h2>Nem os famosos estão livres dos golpes digitais!</h2>
+
+            <div class="texto-imagem">
+               <div class="texto">
+ 
+  
+  <p>O apresentador <strong>Ratinho</strong>, famoso na televisão brasileira, revelou que foi vítima de um <strong>golpe do Pix</strong> e acabou perdendo <strong>R$ 50 mil</strong>.</p>
+  
+  <p>Ele contou que recebeu uma mensagem que parecia ser de uma pessoa de sua confiança. Sem desconfiar, realizou a transferência via Pix para os golpistas, acreditando que estava ajudando alguém conhecido.</p>
+  
+  <p>O golpe utilizou uma técnica chamada <strong>engenharia social</strong>, onde os criminosos manipulam a vítima psicologicamente, se passando por familiares, amigos ou empresas para convencê-la a fazer pagamentos ou compartilhar dados.</p>
+  
+  <p>Mesmo sendo uma pessoa pública, Ratinho destacou que qualquer um pode ser enganado se não ficar atento. Ele compartilhou o ocorrido como um alerta para que outras pessoas não passem pela mesma situação.</p>
+  
+  <h3>Lição desse caso:</h3>
+  <ul>
+    <li>Sempre confirme a identidade de quem pede dinheiro, mesmo que pareça ser alguém conhecido.</li>
+    <li>Evite fazer transferências rápidas sem checar a veracidade da situação.</li>
+    <li>Desconfie de pedidos urgentes feitos por mensagens ou redes sociais.</li>
+  </ul>
+</div>
+
+                <div class="imagem">
+                    <img src="imagemratinho.webp" alt="Imagem do Ratinho">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Botão Voltar -->
+    <a href="noticias_melhorada.html" class="botao-voltar">⬅ Voltar</a>
+<a href="noticias_melhorada.html" class="botao-voltar">⬅ Voltar</a>
+
+
+<script>
+function adicionarComentario() {
+  const texto = document.getElementById("novo-comentario").value.trim();
+  if (!texto) return;
+
+  const container = document.getElementById("comentarios-container");
+  const div = criarComentario(texto);
+  container.appendChild(div);
+  document.getElementById("novo-comentario").value = "";
+}
+
+function criarComentario(texto) {
+  const div = document.createElement("div");
+  div.className = "comentario";
+  div.innerHTML = `
+    <p>${texto}</p>
+    <button onclick="curtirComentario(this)">👍 <span>0</span></button>
+    <button onclick="responderComentario(this)">Responder</button>
+    <div class="respostas"></div>
+  `;
+  return div;
+}
+
+function curtirComentario(botao) {
+  const span = botao.querySelector("span");
+  span.textContent = parseInt(span.textContent) + 1;
+}
+
+function responderComentario(botao) {
+  const container = botao.parentElement.querySelector(".respostas");
+  const area = document.createElement("div");
+  area.innerHTML = `
+    <textarea placeholder="Responder..."></textarea>
+    <button class="botao-comentar" onclick="enviarResposta(this)">Enviar</button>
+  `;
+  container.appendChild(area);
+}
+
+function enviarResposta(botao) {
+  const textarea = botao.previousElementSibling;
+  const texto = textarea.value.trim();
+  if (!texto) return;
+
+  const resposta = document.createElement("div");
+  resposta.className = "comentario resposta";
+  resposta.innerHTML = `
+    <p>${texto}</p>
+    <button onclick="curtirComentario(this)">👍 <span>0</span></button>
+  `;
+  botao.parentElement.parentElement.appendChild(resposta);
+  botao.parentElement.remove();
+}
+</script>
+
+<script>
+function createParticles() {
+    const particlesContainer = document.getElementById('particles');
+    const particleCount = 50; // pode mudar esse número
+
+    for (let i = 0; i < particleCount; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+        particle.style.left = Math.random() * 100 + '%';
+        particle.style.top = Math.random() * 100 + '%';
+        particle.style.animationDelay = Math.random() * 6 + 's';
+        particle.style.animationDuration = (Math.random() * 4 + 4) + 's';
+        particlesContainer.appendChild(particle);
+    }
+}
+
+createParticles();
+</script>
+
+
+</body>
+</html>
